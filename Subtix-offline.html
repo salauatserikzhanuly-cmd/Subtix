@@ -1,0 +1,3450 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Субтикс: Сердце Зимы</title>
+<meta name="claude:search" content="Новогодняя пиксельная игра-демо в вертикальном формате. Игрок собирает подарки, уходит от снеговиков на десяти уровнях и побеждает Санту и Стужу. Управление пальцем, мышью или клавиатурой.">
+<style>:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  background: #0d1526;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  touch-action: none;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ui {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 10px;
+  overflow: auto;
+  padding: 16px;
+  background: linear-gradient(#10204af2, #2a1540f2);
+  color: #f4f8ff;
+  font: bold 18px monospace;
+}
+#ui[hidden],
+#hud[hidden] {
+  display: none;
+}
+#ui h1 {
+  margin: 0;
+  color: #ffd84a;
+  font-size: 36px;
+}
+#ui p {
+  margin: 0;
+}
+button {
+  font: bold 16px monospace;
+  color: #fff;
+  background: linear-gradient(#e0505a, #9c1f2c);
+  border: 3px solid #fff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 48px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #5c101a;
+  transition:
+    transform 0.12s,
+    filter 0.12s,
+    box-shadow 0.12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:hover:enabled {
+  transform: translateY(-2px) scale(1.05);
+  filter: brightness(1.2);
+}
+button:active:enabled {
+  transform: translateY(4px) scale(0.97);
+  box-shadow: 0 1px 0 #5c101a;
+}
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+}
+#fx {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+#ui {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#ui h1 {
+  text-shadow:
+    0 0 12px #ffb400,
+    0 4px 0 #7a2a10;
+  animation: bob 2.4s ease-in-out infinite;
+}
+#ui.enter button {
+  animation: in 0.45s backwards;
+}
+#ui.enter button:nth-of-type(2) {
+  animation-delay: 0.08s;
+}
+#ui.enter button:nth-of-type(3) {
+  animation-delay: 0.16s;
+}
+#ui.enter button:nth-of-type(4) {
+  animation-delay: 0.24s;
+}
+#ui.enter button:nth-of-type(n + 5) {
+  animation-delay: 0.32s;
+}
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ui * {
+    animation: none !important;
+  }
+}
+#ui button {
+  width: min(260px, 90%);
+  flex: none;
+}
+button:disabled {
+  opacity: 0.4;
+}
+#hud button {
+  position: fixed;
+  font-size: 13px;
+  opacity: 0.85;
+}
+#pb {
+  right: 8px;
+  top: calc(8px + env(safe-area-inset-top, 0px));
+}
+#wb {
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ===== SUBTIX: CHRISTMAS UI REMASTER ===== */
+
+#ui {
+  background:
+    radial-gradient(
+      ellipse at 50% 25%,
+      rgba(45, 100, 155, 0.35),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(8, 20, 48, 0.97),
+      rgba(15, 28, 58, 0.98) 55%,
+      rgba(35, 24, 54, 0.98)
+    );
+
+  font-family: "Courier New", monospace;
+  gap: 14px;
+  padding: 24px 16px;
+}
+
+/* Заголовок игры */
+#ui h1 {
+  font-size: clamp(34px, 8vw, 48px);
+  letter-spacing: 4px;
+  color: #fff4c4;
+
+  text-shadow:
+    0 0 8px rgba(255, 220, 110, 0.7),
+    0 0 22px rgba(90, 180, 255, 0.45),
+    0 5px 0 #762c37;
+
+  animation: bob 3s ease-in-out infinite;
+}
+
+/* Подзаголовок */
+#ui p {
+  color: #c8e6ff;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(100, 180, 255, 0.4);
+}
+
+/* Новогодние кнопки */
+#ui button {
+  width: min(280px, 90%);
+  min-height: 50px;
+
+  color: #fff8e8;
+  background:
+    linear-gradient(
+      180deg,
+      #d94b56 0%,
+      #b52c3d 55%,
+      #8b1e32 100%
+    );
+
+  border: 3px solid #f6dfad;
+  border-radius: 4px;
+
+  box-shadow:
+    0 5px 0 #541421,
+    0 0 12px rgba(255, 80, 100, 0.15);
+
+  font-size: 16px;
+  letter-spacing: 0.5px;
+
+  transition:
+    transform 0.12s,
+    filter 0.12s,
+    box-shadow 0.12s;
+}
+
+/* Наведение */
+#ui button:hover:enabled {
+  filter: brightness(1.2);
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 0 #541421,
+    0 0 18px rgba(255, 220, 130, 0.3);
+}
+
+/* Нажатие */
+#ui button:active:enabled {
+  transform: translateY(4px);
+
+  box-shadow:
+    0 1px 0 #541421;
+}
+
+/* Фокус клавиатуры */
+#ui button:focus-visible {
+  outline: 3px solid #8ad9ff;
+  outline-offset: 4px;
+}
+
+/* Адаптация к небольшим экранам */
+@media (max-height: 600px) {
+  #ui {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  #ui h1 {
+    font-size: 30px;
+  }
+
+  #ui button {
+    min-height: 42px;
+    padding: 7px 12px;
+  }
+}
+
+/* Отключение лишних анимаций */
+@media (prefers-reduced-motion: reduce) {
+  #ui h1 {
+    animation: none;
+  }
+}
+</style>
+<style>/* Главное меню: логотип и картинка сверху, кнопки внизу под большим пальцем */
+#ui[data-page='main']:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 170px));
+  justify-content: center;
+  align-content: safe center;
+  gap: 14px 12px;
+}
+#ui[data-page='main'] > * { grid-column: 1 / -1; }
+#ui[data-page='main'] h1, #ui[data-page='main'] p { text-align: center; }
+#ui[data-page='main'] button { width: 100%; }
+#ui[data-page='main'] button:nth-of-type(1) { min-height: 68px; font-size: 22px; }
+/* две второстепенные кнопки в один ряд */
+#ui[data-page='main'] button:nth-of-type(n + 2) {
+  grid-column: auto;
+  font-size: 14px;
+  background: linear-gradient(#2f5f8f, #1d3a63);
+}
+#scene {
+  width: 100%;
+  max-height: 38vh;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Арсенал: кнопки способностей, монеты, «Настройки» на всю ширину */
+#ui[data-page='main'] button:last-of-type { grid-column: 1 / -1; }
+#hud #ab1, #hud #ab2 { left: 8px; font-size: 12px; padding: 8px 10px; min-height: 44px; }
+#hud #ab1 { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+#hud #ab2 { bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+#coins { position: fixed; right: 8px; top: calc(62px + env(safe-area-inset-top, 0px)); font: bold 14px monospace; color: #ffd84a; text-shadow: 1px 1px #000; }
+
+/* Кнопка пропуска заставки */
+#skip { position: fixed; right: 8px; top: calc(8px + env(safe-area-inset-top, 0px)); z-index: 30; font-size: 12px; min-height: 36px; padding: 6px 10px; }
+
+/* Этап 7: кнопка звука, режим для левши, подсказка про поворот телефона */
+#hud #mb { right: 8px; top: calc(92px + env(safe-area-inset-top, 0px)); font-size: 14px; padding: 6px 10px; min-height: 36px; }
+body.lefty #hud #ab1, body.lefty #hud #ab2 { left: auto; right: 8px; }
+body.lefty #hud #wb { right: auto; left: 8px; }
+#rot { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; text-align: center; background: #0d1526; color: #ffd84a; font: bold 20px monospace; padding: 20px; }
+@media (orientation: landscape) and (max-height: 500px) { #rot { display: flex; } }
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960" aria-label="Игровое поле"></canvas>
+<div id="hud" hidden><button id="pb">❚❚</button><button id="wb">Снежок</button></div>
+<div id="ui"><p id="boot" style="text-align:center">Загрузка… Если эта надпись не исчезает, откройте игру по ссылке в браузере Chrome.</p></div>
+<script>window.onerror=function(m,s,l){var u=document.getElementById('ui');u.hidden=false;var p=document.createElement('p');p.textContent='Ошибка: '+m+' (строка '+l+')';u.appendChild(p)};</script>
+<script>// ===== НАСТРОЙКИ: скорость, жизни, враги, оружие =====
+// ===== НАСТРОЙКИ ИГРЫ: меняйте числа, сохраните файл и обновите страницу =====
+const CFG = {
+  playable: 10, // сколько уровней открыто игроку (всего 10)
+  heroSpeed: 65,
+  fastSpeed: 85, // скорость героя и на коньках
+  hp: { easy: 5, normal: 3, hard: 2 }, // жизни по режимам
+  weapons: [
+    // name название, rate пауза, speed скорость, dmg урон, r размер, from с какого уровня
+    { name: 'Снежок', rate: 0.5, speed: 130, dmg: 1, r: 2, from: 1, color: '#ffffff' },
+    {
+      name: 'Хлопушка',
+      rate: 0.8,
+      speed: 120,
+      dmg: 1,
+      r: 2,
+      from: 2,
+      color: '#ffd84a',
+      spread: 3,
+    },
+    {
+      name: 'Фейерверк',
+      rate: 1,
+      speed: 100,
+      dmg: 2,
+      r: 4,
+      from: 4,
+      color: '#ff6ad5',
+      pierce: true,
+    },
+  ],
+};
+
+// ===== НОВЫЕ ОРУЖИЯ: покупаются в Арсенале за монеты (price = цена) =====
+// type: boomerang (возвращается), mine (взрыв по площади, radius), chain (молния по цепочке, chain целей)
+// jitter = разброс, life = время полёта, range = дальность
+CFG.weapons.push(
+  { name: 'Серпантин', rate: 0.13, speed: 150, dmg: 0.4, r: 1, color: '#ff6ad5', price: 40, jitter: 0.15, life: 1.1 },
+  { name: 'Леденец', rate: 0.7, speed: 110, dmg: 1.5, r: 3, color: '#ff8ad0', price: 60, pierce: true, type: 'boomerang', life: 2.6, range: 90 },
+  { name: 'Ёлочная мина', rate: 1.4, dmg: 3, radius: 38, color: '#ffd84a', price: 80, type: 'mine' },
+  { name: 'Гирлянда', rate: 0.9, dmg: 1.2, range: 110, chain: 3, color: '#6ad1ff', price: 100, type: 'chain' },
+  { name: 'Бенгальский', rate: 0.08, speed: 90, dmg: 0.35, r: 3, color: '#ffb02e', price: 120, pierce: true, jitter: 0.25, life: 0.35, range: 45 },
+);
+</script>
+<script>// ===== СЮЖЕТ: диалоги, боссы, жители. Формат реплики: [кто, строка, строка] =====
+const STORY = [
+  [
+    [
+      'Пролог',
+      '31 декабря. В Снежинске',
+      'исчезли все подарки.',
+      'А часы на площади встали.',
+    ],
+    ['Зере', 'Субтикс, я видела ночью', 'сани Санты. Он сам', 'уносил подарки!'],
+    [
+      'Салауат',
+      'Быть не может! Но часы',
+      'не пойдут, пока ёлка пуста.',
+      'Соберём хотя бы 5.',
+    ],
+  ],
+  [
+    [
+      'Зере',
+      'В одном подарке записка:',
+      '«Кто-нибудь помнит обо мне?»',
+      'Это почерк Санты.',
+    ],
+    ['Салауат', 'Следы ведут в лес.', 'Его снеговики стали злыми.', 'Держись рядом!'],
+  ],
+  [
+    ['Дед Макар', 'Чёрный лёд растёт там,', 'где кто-то долго', 'был совсем один.'],
+    [
+      'Зере',
+      'Тысячи писем: «хочу»,',
+      '«подари», «принеси»...',
+      'А «как ты?» никто не писал.',
+    ],
+  ],
+  [
+    ['Пуговка', 'Санта велел спрятать всё.', 'Он говорит: им нужны', 'подарки, а не я.'],
+    ['Салауат', 'Тогда мы ему докажем,', 'что он не прав.', 'Вперёд, на фабрику!'],
+  ],
+  [
+    ['Санта', 'Уходите! Вы пришли', 'только за подарками!'],
+    [
+      'Зере',
+      'Нет. Мы пришли за тобой.',
+      'Я напишу письмо, а ты',
+      'растопи лёд снежками!',
+    ],
+  ],
+];
+
+const ENDING = [
+  ['Санта', 'Что это... письмо?', '«Спасибо тебе, Санта.', 'Как ты? Приходи к нам».'],
+  ['Санта', 'Мне ещё никто', 'так не писал...', 'Лёд тает!'],
+  ['Салауат', 'Часы пошли! Без трёх', 'минут полночь.', 'Успеваем раздать подарки!'],
+  ['Зере', 'В эту ночь подарок', 'получил и тот,', 'кто дарит их всем.'],
+];
+
+const BOSS = [
+  {
+    name: 'Хмур',
+    look: 'hmur',
+    hp: 14,
+    type: 'fan',
+    intro: [
+      [
+        'Хмур',
+        'Опять огни, опять песни!',
+        'Меня ни разу не позвали.',
+        'Значит, праздника нет!',
+      ],
+    ],
+    outro: [
+      ['Хмур', 'Позовёте? Меня?..', 'Ладно. Эльф Шип ушёл', 'в лес с чёрным осколком.'],
+    ],
+  },
+  {
+    name: 'Шип',
+    look: 'elf',
+    hp: 18,
+    type: 'dash',
+    intro: [
+      ['Шип', 'Триста лет я делал игрушки', 'и ни разу не слышал', '«спасибо». Хватит!'],
+    ],
+    outro: [
+      ['Шип', 'Я отнёс осколок Санте...', 'Его мне дал тот, кто', 'заморозил озеро.'],
+    ],
+  },
+  {
+    name: 'Ледяной Джек',
+    look: 'jack',
+    hp: 24,
+    type: 'ring',
+    intro: [
+      [
+        'Джек',
+        'Часы стоят, и прекрасно!',
+        'Пройдёт зима, и я растаю.',
+        'Пусть она будет вечной!',
+      ],
+    ],
+    outro: [
+      ['Джек', 'Вы будете ждать меня', 'через год? Тогда ладно.', 'Лёд ковал Король.'],
+    ],
+  },
+  {
+    name: 'Снежный Король',
+    look: 'king',
+    hp: 30,
+    type: 'both',
+    intro: [
+      [
+        'Король',
+        'Моё королевство забыли.',
+        'Пусть и Санта узнает,',
+        'как холодно одному.',
+      ],
+    ],
+    outro: [
+      [
+        'Король',
+        'Я хотел, чтобы меня',
+        'помнили... Спасите Санту,',
+        'пока он не стал как я.',
+      ],
+    ],
+  },
+  { name: 'Санта', look: 'santa', hp: 40, type: 'fan' },
+];
+
+const NPC = [
+  [
+    'makar',
+    'Дед Макар',
+    [
+      [
+        'Дед Макар',
+        'Я часовщик. Стрелки встали',
+        'в ту ночь, когда Хмур',
+        'хлопнул своей дверью.',
+      ],
+      ['Субтикс', 'Он просто злой?'],
+      ['Дед Макар', 'Злыми не рождаются,', 'сынок.'],
+    ],
+  ],
+  [
+    'iskra',
+    'Искра',
+    [['Искра', 'Шип был моим учителем.', 'Он лучший мастер,', 'но очень устал.']],
+  ],
+  [
+    'button',
+    'Пуговка',
+    [['Пуговка', 'Джек слепил меня,', 'чтобы не быть одному.', 'Он не плохой!']],
+  ],
+  [
+    'timur',
+    'Мастер Тимур',
+    [['Тимур', 'Король когда-то сам', 'раздавал подарки.', 'Потом пришёл Санта.']],
+  ],
+  [
+    'aisulu',
+    'Ажеке Айсулу',
+    [
+      [
+        'Ажеке Айсулу',
+        'Возьми горячий баурсак.',
+        'Любой лёд тает,',
+        'когда зовут к столу.',
+      ],
+    ],
+  ],
+];
+
+// ===== ПРОДОЛЖЕНИЕ ПОСЛЕ САНТЫ: уровни 6-10 =====
+// последняя страница финала Санты ведёт к продолжению
+ENDING.push(['Искра', 'Но ветер с севера всё ещё', 'пахнет чужим льдом...', 'Это ещё не конец!']);
+const ENDING2 = [
+  ['Стужа', 'Я лишь хотела, чтобы', 'кто-нибудь остался со мной', 'на всю зиму...'],
+  ['Субтикс', 'Зима не должна быть', 'одинокой. Оставайся с нами!'],
+  ['Санта', 'Каждому нужен тот, кто', 'спросит: «Как ты?»'],
+  ['Зере', 'Сердце Зимы согрелось.', 'Теперь оно бьётся тепло.'],
+  ['Салауат', 'С Новым годом, Снежинск!', 'Награда: Золотая Звезда ★'],
+];
+STORY.push(
+  [['Искра', 'Полночь прошла, а ветер', 'несёт снег и чужой лёд.'], ['Зере', 'Метелица зовёт его с севера.', 'Начнём с ярмарки!']],
+  [['Салауат', 'В пещере светятся кристаллы.', 'Берегись сосулек-турелей!'], ['Зере', 'Там спит Осколок Сердца.']],
+  [['Субтикс', 'Лёд на озере как зеркало.', 'И кто-то смотрит оттуда...'], ['Салауат', 'Сосульки падают сверху.', 'Следи за красными кругами!']],
+  [['Зере', 'Часы бьют без конца.', 'Время в башне остановилось.'], ['Салауат', 'Здесь темно, как в погребе.', 'Держись света!']],
+  [['Санта', 'Мы с вами, друзья.', 'Хмур, Шип, Джек и Король', 'тоже пришли помочь!'], ['Субтикс', 'Идём к Сердцу Зимы.', 'Вместе мы справимся.']],
+);
+BOSS.push(
+  { name: 'Метелица', look: 'metel', hp: 45, type: 'spiral',
+    intro: [['Метелица', 'Ветер унёс ваши подарки', 'на север. Зима зовёт меня', 'домой!']],
+    outro: [['Метелица', 'Ветер больше не мой...', 'Голем в пещере хранит', 'Осколок. Он злой от тоски.']] },
+  { name: 'Голем', look: 'golem', hp: 55, type: 'slam',
+    intro: [['Голем', 'Я СТОРОЖИЛ ОСКОЛОК', 'ТЫСЯЧУ ЗИМ. НЕ ПОДХОДИ!']],
+    outro: [['Голем', 'Осколок звал меня Сердцем.', 'Ищите Зеркальное озеро.']] },
+  { name: 'Двойник', look: 'mirror', hp: 50, type: 'mirror',
+    intro: [['Двойник', 'Я всё, что ты прячешь:', 'страх, злость и усталость.']],
+    outro: [['Двойник', 'Ты не прогнал меня,', 'а принял. К часам! Скоро', 'полночь второй раз.']] },
+  { name: 'Хранитель Времени', look: 'keeper', hp: 60, type: 'clock',
+    intro: [['Хранитель', 'Ещё минуту, ещё одну...', 'Я держу эту ночь вечно.']],
+    outro: [['Хранитель', 'Время пошло. Но Север', 'зовёт... Королева ждёт вас.']] },
+  { name: 'Стужа', look: 'queen', hp: 90, type: 'final' },
+);
+NPC.push(
+  ['vend', 'Карлыгаш', [['Карлыгаш', 'Бери варежки, герой!', 'Ветер на ярмарке злой,', 'он толкает в сторону.']]],
+  ['miner', 'Гном Борис', [['Борис', 'Кристаллы поют по ночам.', 'Это Осколок плачет.']]],
+  ['fisher', 'Рыбак Ерлан', [['Ерлан', 'На этом озере я ловлю', 'тридцать зим. Но двойников', 'ещё не вылавливал.']]],
+  ['apprentice', 'Мирас', [['Мирас', 'Я чинил часы, а они', 'остановились. Помоги!']]],
+  ['snegur', 'Снегурочка', [['Снегурочка', 'Стужа не злая. Она', 'просто очень одинока.']]],
+);
+</script>
+<script>// ===== УРОВНИ: вся информация об уровне в одном месте =====
+// kind: 'gifts' = собрать подарки, потом босс; 'boss' = сразу бой с боссом
+// theme: village, forest, lake, factory, palace (вид и препятствия)
+// boss / npc / story: номера в списках BOSS, NPC, STORY (js/story.js)
+// ending: после босса показать финал ENDING
+const lv = (o) => ({ kind: 'gifts', gifts: 0, snowmen: 0, wolves: 0, ice: false, ...o });
+const LEVELS = [
+  lv({
+    name: 'Деревня',
+    gifts: 5,
+    snowmen: 3,
+    wolves: 0,
+    theme: 'village',
+    ground: '#dbe8f8',
+    night: '#14245a80',
+    boss: 0,
+    npc: 0,
+    story: 0,
+  }),
+  lv({
+    name: 'Лес',
+    gifts: 7,
+    snowmen: 5,
+    wolves: 1,
+    theme: 'forest',
+    ground: '#c9dcef',
+    night: '#0a2a3a8c',
+    boss: 1,
+    npc: 1,
+    story: 1,
+  }),
+  lv({
+    name: 'Озеро',
+    gifts: 9,
+    snowmen: 7,
+    wolves: 3,
+    theme: 'lake',
+    ice: true,
+    ground: '#d3e6f7',
+    night: '#10306470',
+    boss: 2,
+    npc: 2,
+    story: 2,
+  }),
+  lv({
+    name: 'Фабрика',
+    gifts: 11,
+    snowmen: 9,
+    wolves: 4,
+    theme: 'factory',
+    ground: '#cfd6e8',
+    night: '#2a123f85',
+    boss: 3,
+    npc: 3,
+    story: 3,
+  }),
+  lv({
+    name: 'Дворец Санты',
+    kind: 'boss',
+    theme: 'palace',
+    ground: '#b9c3e6',
+    night: '#2b0a3085',
+    boss: 4,
+    npc: 4,
+    story: 4,
+    ending: true,
+  }),
+  // 6-10: продолжение после Санты. wind = сила ветра, icicles = падающие сосульки, sight = обзор в тумане (1 = обычный)
+  lv({ name: 'Ярмарка Метелицы', gifts: 9, snowmen: 6, wolves: 2, theme: 'village', wind: 26, ground: '#d8e6f5', night: '#1a1f5c80', boss: 5, npc: 5, story: 5 }),
+  lv({ name: 'Кристальная пещера', gifts: 10, snowmen: 4, wolves: 2, turrets: 3, theme: 'palace', ground: '#a9c4e6', night: '#0a1a4a90', boss: 6, npc: 6, story: 6 }),
+  lv({ name: 'Зеркальное озеро', gifts: 11, snowmen: 5, wolves: 3, bats: 4, icicles: true, theme: 'lake', ice: true, ground: '#d0e8f8', night: '#10306a70', boss: 7, npc: 7, story: 7 }),
+  lv({ name: 'Часовая башня', gifts: 12, snowmen: 6, wolves: 3, bats: 5, turrets: 3, sight: 0.55, theme: 'factory', ground: '#c8cfe6', night: '#12081aa8', boss: 8, npc: 8, story: 8 }),
+  lv({ name: 'Сердце Зимы', kind: 'boss', theme: 'palace', wind: 10, icicles: true, ground: '#aab6e6', night: '#240a38a0', boss: 9, npc: 9, story: 9, ending: true, final: true, endText: ENDING2 }),
+];
+for (let i = STORY.length; i < LEVELS.length; i++)
+  STORY.push([['Скоро', 'Продолжение истории', 'появится позже']]);
+const L = () => LEVELS[level - 1]; // текущий уровень
+const endPages = () => L().endText || ENDING; // финальные реплики после босса
+
+// заставки, которые показываются после босса уровня (список SCENES в js/scenes.js)
+LEVELS[4].scene = 'north';
+LEVELS[6].scene = 'crystal';
+LEVELS[8].scene = 'clock';
+LEVELS[9].scene = 'finale';
+</script>
+<script>// ===== ПЕРСОНАЖИ: пиксели и цвета. Одна буква = один цвет, точка = пусто =====
+const BODY = [
+  '....HHHH....',
+  '...HHHHHH...',
+  '..wwwwwwww..',
+  '..hssssssh..',
+  '..hskssksh..',
+  '..hssssssh..',
+  '...ssssss...',
+  '..ccwwwwcc..',
+  '.ccccwwcccc.',
+  '.sccccccccs.',
+  '..cccccccc..',
+  '..cccccccc..',
+];
+
+const LEGS = [
+  ['...pp..pp...', '..bbb..bbb..'],
+  ['....pppp....', '...bbbbbb...'],
+];
+
+const GIRL = BODY.map((r, i) =>
+  i > 5 && i < 11 ? r.slice(0, 1) + 'h' + r.slice(2, 10) + 'h' + r.slice(11) : r,
+);
+
+const BEARD = BODY.map((r, i) =>
+  i > 5 && i < 10 ? r.slice(0, 3) + 'wwwwww' + r.slice(9) : r,
+);
+
+const base = { s: '#f2b98f', k: '#1a1a2e', w: '#f4f8ff', b: '#3a2418', p: '#2c3566' };
+
+const LOOK = {
+  hero: [BODY, { H: '#d83a3a', h: '#6b3f22', c: '#2f9e5b' }],
+  zere: [GIRL, { H: '#c9408f', h: '#24161a', c: '#e0567a' }],
+  sala: [BODY, { H: '#2b62b8', h: '#1d1512', c: '#e89a2c' }],
+  santa: [BEARD, { H: '#c92a2a', h: '#f4f8ff', c: '#c92a2a', p: '#8f1d1d' }],
+};
+
+const SNOWMAN = [
+  '...kkkk...',
+  '...kkkk...',
+  '..kkkkkk..',
+  '..wwwwww..',
+  '..wkwwkw..',
+  '..wwooww..',
+  '...rrrr...',
+  '.wwwwrwww.',
+  'wwwwkwwwww',
+  'wwwwwwwwww',
+  'wwwwkwwwww',
+  '.wwwwwwww.',
+];
+
+const PRESENT = [
+  '.yy....yy.',
+  '..yy..yy..',
+  'rrrryyrrrr',
+  'yyyyyyyyyy',
+  '.rrryyrrr.',
+  '.rrryyrrr.',
+  '.rrryyrrr.',
+  '.rrryyrrr.',
+];
+
+const WOLF = [
+  '.........aa.',
+  '.a......aaaa',
+  'aa.....aakaa',
+  '.aaaaaaaaaaw',
+  '..aaaaaaaa..',
+  '..awwwwwaa..',
+  '..a.a..a.a..',
+  '..a.a..a.a..',
+];
+
+// ===== БОССЫ И ЖИТЕЛИ: имя, жизни, тип атаки, диалоги [кто, строки...] =====
+const ELF = [
+  '.......HH...',
+  '.....HHHH...',
+  '..HHHHHHHH..',
+  ...BODY.slice(3, 4),
+  '.shskssksh s.'.replace(' ', ''),
+  ...BODY.slice(5),
+];
+
+const KING = ['..y..yy..y..', '..yy.yy.yy..', '..yyyyyyyy..', ...BEARD.slice(3)];
+
+Object.assign(LOOK, {
+  hmur: [BEARD, { H: '#3d3148', h: '#8d8794', c: '#66546e', s: '#d9b7a0' }],
+  elf: [ELF, { H: '#5a1f6e', h: '#202020', c: '#35204a', s: '#cfd8b0' }],
+  jack: [BODY, { H: '#e8fbff', h: '#e8fbff', c: '#2f8fc4', s: '#cfe6ff' }],
+  king: [KING, { h: '#bfe3ff', c: '#3b4f9e', s: '#cfe0f5', p: '#1f2a5c' }],
+  makar: [BEARD, { H: '#5a3820', h: '#d0d0d0', c: '#7a5a3a' }],
+  iskra: [GIRL, { H: '#2f9e5b', h: '#c8641e', c: '#ffd84a' }],
+  button: [
+    BODY,
+    { H: '#1a1a2e', h: '#eef6ff', c: '#eef6ff', s: '#eef6ff', p: '#c5d8f0' },
+  ],
+  timur: [BODY, { H: '#8a5a32', h: '#1d1512', c: '#4a7a8a' }],
+  aisulu: [GIRL, { H: '#8a2f3a', h: '#c9c9d4', c: '#7a4a8a' }],
+});
+
+// ===== ВНЕШНОСТЬ НОВЫХ ПЕРСОНАЖЕЙ (продолжение истории) =====
+Object.assign(LOOK, {
+  metel: [GIRL, { h: '#e6f4ff', c: '#7aa8d8', s: '#e0eeff', H: '#e6f4ff' }],
+  golem: [BODY, { H: '#6aa0d0', h: '#6aa0d0', c: '#7fb0d8', s: '#bfe3ff', p: '#3a6a9a' }],
+  mirror: [BODY, { H: '#1a1a2e', h: '#1a1a2e', c: '#4a2a5e', s: '#b8a8d8', p: '#2a1a3a' }],
+  keeper: [BEARD, { H: '#c9a050', h: '#e8e0c0', c: '#3a4a6a' }],
+  queen: [KING, { h: '#e8f4ff', c: '#6a4ac0', s: '#e6f0ff', p: '#3a2a80' }],
+  vend: [GIRL, { H: '#d86a2a', h: '#4a2a1a', c: '#2f8f8f' }],
+  miner: [BEARD, { H: '#e0a020', h: '#8a6a4a', c: '#555a6a' }],
+  fisher: [BODY, { H: '#6a8a3a', h: '#3a2a1a', c: '#8a5a2a' }],
+  apprentice: [BODY, { H: '#a03030', h: '#2a1a1a', c: '#3a3a5a' }],
+  snegur: [GIRL, { H: '#6ab0ff', h: '#f4f8ff', c: '#e8f4ff', s: '#f6e8e0' }],
+  herogold: [BODY, { H: '#ffd84a', h: '#6b3f22', c: '#e8b020' }],
+});
+const BAT = ['.a......a.', 'aaa.aa.aaa', 'aaaaaaaaaa', '.aar..raa.', '..aaaaaa..', '...a..a...'];
+const TURRET = ['....bb....', '...bwbb...', '..bbwbbb..', '..bbwbbb..', '.bbbbwbbb.', '..bbbbbb..', '.kkkkkkkk.', 'kkkkkkkkkk', 'kkkkkkkkkk'];
+</script>
+<script>// ===== СОХРАНЕНИЕ: один объект с версией. Новые поля добавляйте в fresh() =====
+const SAVE_KEY = 'subtix-save-v2';
+const Save = {
+  data: null,
+  fresh: () => ({
+    v: 2,
+    maxLevel: 1,
+    coins: 0,
+    weapons: [0],
+    upgrades: {},
+    ach: {},
+    stats: { runs: 0, wins: 0 },
+  }),
+  load() {
+    let d = null;
+    try {
+      d = JSON.parse(localStorage.getItem(SAVE_KEY));
+    } catch (e) {}
+    if (!d || d.v !== 2) {
+      d = Save.fresh();
+      try {
+        d.maxLevel = Math.max(1, parseInt(localStorage.getItem('subtix-level')) || 1);
+      } catch (e) {} // перенос из старой версии
+    }
+    return { ...Save.fresh(), ...d };
+  },
+  write() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(Save.data));
+    } catch (e) {}
+  },
+  update(fn) {
+    fn(Save.data);
+    Save.write();
+  },
+};
+Save.data = Save.load();
+const saved = () => Math.max(1, Math.min(Save.data.maxLevel, CFG.playable, LEVELS.length));
+const save = (n) =>
+  Save.update((d) => {
+    d.maxLevel = Math.max(d.maxLevel, Math.min(n, LEVELS.length));
+  });
+</script>
+<script>// ===== ЗВУК: сигналы и мелодия =====
+function beep(f, d = 0.12, v = 0.05, type = 'square', when = 0) {
+  const vol = type === 'triangle' ? OPT.music : OPT.sfx;
+  if (!ac || !vol) return;
+  const o = ac.createOscillator(),
+    g = ac.createGain(),
+    a = ac.currentTime + when;
+  o.type = type;
+  o.frequency.value = f;
+  g.gain.setValueAtTime(v * vol, a);
+  g.gain.exponentialRampToValueAtTime(0.001, a + d);
+  o.connect(g).connect(ac.destination);
+  o.start(a);
+  o.stop(a + d);
+}
+
+function au() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+  } catch (e) {}
+}
+</script>
+<script>// ===== РИСОВАНИЕ: спрайты, кадр, интерфейс поверх игры =====
+function bake(key, rows, pal) {
+  if (cache[key]) return cache[key];
+  const c = document.createElement('canvas');
+  c.width = rows[0].length + 2;
+  c.height = rows.length + 2;
+  const g = c.getContext('2d'),
+    on = (i, j) => rows[j] && rows[j][i] && rows[j][i] !== '.';
+  for (let j = -1; j <= rows.length; j++)
+    for (let i = -1; i <= rows[0].length; i++) {
+      let col;
+      if (on(i, j)) col = pal[rows[j][i]];
+      else if (on(i - 1, j) || on(i + 1, j) || on(i, j - 1) || on(i, j + 1)) col = '#141427';
+      if (col) {
+        g.fillStyle = col;
+        g.fillRect(i + 1, j + 1, 1, 1);
+      }
+    }
+  return (cache[key] = c);
+}
+
+function stamp(im, p, k) {
+  x.imageSmoothingEnabled = false;
+  x.fillStyle = '#1a2a4a40';
+  x.fillRect(
+    snap(p.x - cam.x - (im.width * k) / 3),
+    snap(p.y - cam.y + (im.height * k) / 2 - 2),
+    (im.width * k * 2) / 3,
+    3,
+  );
+  x.drawImage(
+    im,
+    snap(p.x - cam.x - (im.width * k) / 2),
+    snap(p.y - cam.y - (im.height * k) / 2),
+    im.width * k,
+    im.height * k,
+  );
+}
+
+function person(name, p, walk, k = 1) {
+  const f = walk ? Math.floor(t * 7) % 2 : 0,
+    [b, pal] = LOOK[name];
+  stamp(bake(name + f, [...b, ...LEGS[f]], { ...base, ...pal }), p, k);
+}
+
+function art(w, h, fn) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d');
+  fn((col, a, b, cw, ch) => {
+    g.fillStyle = col;
+    g.fillRect(a, b, cw, ch);
+  });
+  return c;
+}
+
+function box(c, a, b, w, h) {
+  x.fillStyle = c;
+  x.fillRect(snap(a), snap(b), w, h);
+}
+
+function sprite(s, p, k) {
+  s.forEach((row, j) =>
+    [...row].forEach((c, i) => {
+      if (c !== '.') box(COL[c], p.x - cam.x + (i - 4) * k, p.y - cam.y + (j - 4) * k, k, k);
+    }),
+  );
+}
+
+function text(s, y, size = 10, c = COL.w) {
+  x.font = `bold ${size}px monospace`;
+  x.textAlign = 'center';
+  x.fillStyle = COL.k;
+  x.fillText(s, W / 2 + 1, y + 1, W - 8);
+  x.fillStyle = c;
+  x.fillText(s, W / 2, y, W - 8);
+}
+
+function draw() {
+  x.setTransform(3, 0, 0, 3, 0, 0);
+  cam = {
+    x: snap(clamp(hero.x - W / 2, 0, WW - W)),
+    y: snap(clamp(hero.y - H / 2, 0, WH - H)),
+  };
+  x.fillStyle = '#dbe8f8';
+  x.fillRect(0, 0, W, H);
+  x.drawImage(ground, -cam.x, -cam.y);
+  const items = props.map((p) => ({
+    y: p.y,
+    d: () => x.drawImage(p.im, snap(p.x - p.im.width / 2 - cam.x), snap(p.y - p.im.height - cam.y)),
+  }));
+  const add = (y, d) => items.push({ y, d });
+  if (L().kind === 'gifts')
+    add(TREE.y, () => {
+      const a = TREE.x - cam.x,
+        b = TREE.y - cam.y;
+      box('#5a3820', a - 4, b, 8, 8);
+      for (let j = 0; j < 34; j++) {
+        const half = 2 + j * 0.45 + (j % 11) * 0.5;
+        box('#1f7a4a', a - half, b - 34 + j, half * 2, 1);
+        if (j % 11 < 2) box('#eef6ff', a - half, b - 34 + j, half * 2, 1);
+      }
+      for (let i = 0; i < 12; i++)
+        box(
+          ['#ffd84a', '#ff5a5a', '#6ad1ff'][(i + Math.floor(t * 3)) % 3],
+          a - 9 + ((i * 7) % 18),
+          b - 24 + ((i * 5) % 22),
+          2,
+          2,
+        );
+      box(COL.y, a - 3, b - 39, 6, 6);
+    });
+  [
+    ['zere', ZP, 'Зере', zUsed],
+    ['sala', SP, 'Салауат', sUsed],
+  ].forEach(([s, p, n, u]) =>
+    add(p.y + 9, () => {
+      person(s, p, false);
+      x.font = 'bold 8px monospace';
+      x.textAlign = 'center';
+      x.fillStyle = COL.k;
+      x.fillText(u ? n : n + ' !', p.x - cam.x, p.y - cam.y - 12);
+    }),
+  );
+  gifts.forEach((g) =>
+    add(g.y, () =>
+      stamp(bake('gift', PRESENT, COL), { x: g.x, y: g.y + Math.sin(t * 4 + g.x) * 1.5 }, 1),
+    ),
+  );
+  foes.forEach((f) =>
+    add(f.y + 7, () =>
+      stamp(
+        foeSprite(f),
+        { x: f.x, y: f.y + (Math.sin(t * 6 + f.ph) > 0 ? 1 : 0) },
+        1,
+      ),
+    ),
+  );
+  if (fight) add(boss.y + 16, () => person(BOSS[L().boss].look, boss, true, 2));
+  add(MEET.y + 9, () => {
+    const [look, name] = NPC[L().npc];
+    person(look, MEET, false);
+    x.font = 'bold 8px monospace';
+    x.textAlign = 'center';
+    x.fillStyle = COL.k;
+    x.fillText(met ? name : name + ' !', MEET.x - cam.x, MEET.y - cam.y - 12);
+  });
+  add(hero.y + 9, () => {
+    if (inv <= 0 || Math.floor(t * 10) % 2) person(Save.data.prize ? 'herogold' : 'hero', hero, Math.hypot(vel.x, vel.y) > 12);
+  });
+  items.sort((a, b) => a.y - b.y).forEach((i) => i.d());
+  if (typeof lights === 'function') lights(); // js/design.js
+  coal.forEach((s) => box(s.snow ? '#5fa8e8' : COL.k, s.x - cam.x - 2, s.y - cam.y - 2, 5, 5));
+  balls.forEach((s) => {
+    box(COL.b, s.x - cam.x - s.r - 1, s.y - cam.y - s.r - 1, s.r * 2 + 2, s.r * 2 + 2);
+    box(s.c, s.x - cam.x - s.r, s.y - cam.y - s.r, s.r * 2, s.r * 2);
+  });
+  if (OPT.hq)
+    for (const [a, b] of LAMPS) {
+      x.fillStyle = '#ffd36b30';
+      x.beginPath();
+      x.arc(a - cam.x, b - cam.y - 18, 14 + Math.sin(t * 3 + a), 0, 7);
+      x.fill();
+    }
+  snow.forEach(
+    (s, i) =>
+      (OPT.hq || i % 3 === 0) &&
+      box(COL.w, s.x + Math.sin(t + i) * 3, s.y, i % 5 ? 1 : 2, i % 5 ? 1 : 2),
+  );
+  if (st !== 'title' && !window.HUD2) {
+    text(
+      !fight
+        ? `Уровень ${level} · Подарки ${got}/${need}`
+        : `${BOSS[L().boss].name}: ${Math.max(0, bossHp)}/${BOSS[L().boss].hp}`,
+      14,
+    );
+    text('♥'.repeat(Math.max(hp, 0)), 28, 12, COL.r);
+  }
+  if (st === 'play' && L().kind === 'gifts' && !fight && got === need)
+    text('Неси подарки к ёлке! ↓', 44, 10, COL.y);
+  if (st === 'play' && msgT > 0) text(msg, 300, 9, COL.y);
+  if (st !== 'play') {
+    box('#0d1526cc', 0, 90, W, 140);
+    if (st === 'title') {
+      text('СУБТИКС', 125, 22, COL.y);
+      text('Сердце Зимы', 145, 12);
+      text('Веди пальцем, чтобы идти', 185, 9);
+      text(saved() > 1 ? `Продолжить: уровень ${saved()}` : 'Нажми, чтобы начать', 210);
+    }
+    if (st === 'story' || st === 'end' || st === 'talk') {
+      const [who, ...lines] = (st === 'end' ? endPages() : st === 'talk' ? dlg.p : STORY[L().story])[
+        pg
+      ];
+      text(who, 120, 14, COL.y);
+      lines.forEach((s, i) => text(s, 150 + i * 14, 9));
+      text('Нажми дальше ▶', 214, 9);
+    }
+    if (st === 'clear') {
+      text('Уровень пройден!', 155, 13, COL.y);
+      text('Нажми дальше', 190);
+    }
+    if (st === 'lose') {
+      text('Снег победил…', 155, 13);
+      text('Нажми, чтобы повторить', 190);
+    }
+    if (st === 'win') {
+      text('С Новым годом!', 120, 16, COL.y);
+      text('Лёд растаял, Санта спасён.', 145, 9);
+      text('★', 185, 34, COL.y);
+      text('Приз: Звезда Зимы', 210);
+    }
+  }
+}
+</script>
+<script>// ===== МИР: загрузка уровня, расстановка объектов =====
+function deco(r) {
+  for (const [a, b] of LAMPS) {
+    r('#2b3350', a - 1, b - 18, 2, 18);
+    r('#2b3350', a - 4, b - 24, 8, 7);
+    r('#ffd36b', a - 3, b - 23, 6, 5);
+    r('#eef6ff', a - 5, b - 26, 10, 3);
+  }
+  for (const [a, b] of [
+    [105, 120],
+    [260, 150],
+    [100, 330],
+    [270, 420],
+    [110, 600],
+    [255, 610],
+  ]) {
+    r('#f4f8ff', a, b, 3, 14);
+    for (let i = 0; i < 14; i += 4) r('#d83a3a', a, b + i, 3, 2);
+    r('#d83a3a', a, b - 2, 7, 3);
+  }
+  for (const y of [175, 480])
+    for (let a = 8; a < 100; a += 10) {
+      r('#8a5a32', a, y, 3, 10);
+      r('#8a5a32', a, y + 3, 10, 2);
+      r('#eef6ff', a - 1, y - 1, 5, 2);
+    }
+  for (const [a, b] of [
+    [275, 95],
+    [85, 290],
+    [280, 345],
+    [90, 510],
+    [230, 90],
+  ]) {
+    for (let j = 0; j < 18; j++) {
+      const h = 1 + (j >> 1);
+      r('#1f7a4a', a - h, b + j, h * 2, 1);
+    }
+    r('#ffd84a', a - 2, b - 3, 4, 4);
+    r('#ff4a4a', a - 3, b + 8, 2, 2);
+    r('#4ab8ff', a + 2, b + 12, 2, 2);
+    r('#ffd84a', a - 5, b + 15, 2, 2);
+    r('#5a3820', a - 2, b + 18, 4, 4);
+  }
+}
+
+function build() {
+  const SPOTS = [
+    [46, 96],
+    [312, 92],
+    [66, 236],
+    [298, 250],
+    [42, 392],
+    [318, 400],
+    [54, 556],
+    [312, 564],
+    [182, 130],
+  ];
+  const walls = ['#e8d3a8', '#c98f62', '#b8c4d8'],
+    roofs = ['#b8423a', '#3f6fb0', '#6a4a9c', '#3d8a5a'];
+  props = SPOTS.map(([a, b], i) => {
+    let im, w, h;
+    if (L().theme === 'village' || (L().theme === 'factory' && i % 2 === 0)) {
+      im = house(
+        L().theme === 'factory' ? '#a8503c' : walls[i % 3],
+        L().theme === 'factory' ? '#4a4e6a' : roofs[i % 4],
+      );
+      w = 46;
+      h = 44;
+    } else if (L().theme === 'factory') {
+      im = crate();
+      w = 18;
+      h = 12;
+    } else if (L().theme === 'palace') {
+      im = pillar();
+      w = 16;
+      h = 10;
+    } else {
+      im = pine();
+      w = 18;
+      h = 30;
+    }
+    return { im, x: a, y: b, w, h };
+  });
+  solids = props.map((p) => ({ x: p.x - p.w / 2, y: p.y - p.h, w: p.w, h: p.h }));
+  // преграды из декора: фонари, трости, заборы, ёлочки и главная ёлка
+  const wall = (x, y, w, h) => solids.push({ x, y, w, h });
+  for (const [a, b] of LAMPS) wall(a - 3, b - 24, 6, 24);
+  for (const [a, b] of [
+    [105, 120],
+    [260, 150],
+    [100, 330],
+    [270, 420],
+    [110, 600],
+    [255, 610],
+  ])
+    wall(a - 1, b - 2, 7, 16);
+  for (const y of [175, 480]) wall(8, y - 1, 95, 11);
+  for (const [a, b] of [
+    [275, 95],
+    [85, 290],
+    [280, 345],
+    [90, 510],
+    [230, 90],
+  ])
+    wall(a - 7, b, 14, 22);
+  if (L().kind === 'gifts') wall(166, 526, 28, 42);
+  ground = art(WW, WH, (r) => {
+    // базовый цвет снега для каждого уровня
+    r(L().ground, 0, 0, WW, WH);
+
+    // ===== DETAIL SNOW TEXTURE REMASTER =====
+
+    // Мелкая зернистость снега
+    for (let i = 0; i < 1800; i++) {
+      const a = rnd(WW) | 0;
+      const b = rnd(WH) | 0;
+
+      const col = ['#eef6ff', '#dceafa', '#c5d9ee', '#f8fbff', '#b8cde5'][i % 5];
+
+      r(col, a, b, i % 4 === 0 ? 3 : 1, 1);
+    }
+
+    // Мягкие голубые тени и ледяные пятна
+    for (let i = 0; i < 130; i++) {
+      const a = rnd(WW) | 0;
+      const b = rnd(WH) | 0;
+      const w = 8 + (rnd(12) | 0);
+      const h = 2 + (rnd(3) | 0);
+
+      r('#b7cce5', a, b, w, h);
+      r('#dceafa', a + 2, b - 1, w - 4, 1);
+    }
+
+    // Маленькие снежные кристаллы
+    for (let i = 0; i < 70; i++) {
+      const a = rnd(WW) | 0;
+      const b = rnd(WH) | 0;
+
+      r('#ffffff', a, b, 3, 1);
+      r('#ffffff', a + 1, b - 1, 1, 3);
+      r('#c5d9ee', a + 2, b + 1, 1, 1);
+    }
+
+    // Снежные холмики и мягкие сугробы
+    for (let i = 0; i < 45; i++) {
+      const a = rnd(WW) | 0;
+      const b = rnd(WH) | 0;
+      const w = 12 + (rnd(22) | 0);
+
+      r('#c5d9ee', a, b, w, 2);
+      r('#eaf4ff', a + 2, b - 1, w - 4, 2);
+      r('#ffffff', a + 4, b - 2, w - 8, 1);
+    }
+    if (L().theme === 'lake')
+      for (let j = -190; j < 190; j++) {
+        const half = Math.sqrt(1 - (j / 190) ** 2) * 135;
+        r('#7fbfe6', 180 - half, 300 + j, half * 2, 1);
+        if (j % 23 === 0) r('#cdeeff', 180 - half * 0.6, 300 + j, half * 0.7, 1);
+      }
+    else
+      for (let b = 20; b < 580; b += 6) {
+        const a = 180 + Math.sin(b / 60) * 22;
+        r('#a9bfde', a - 14, b, 28, 6);
+        r('#bdd0ea', a - 10 + (b % 12), b + 2, 4, 2);
+      }
+    for (let i = 0; i < 60; i++) {
+      const a = rnd(WW) | 0,
+        b = rnd(WH) | 0;
+      r('#9fb6da', a, b + 3, 10, 2);
+      r('#f4f9ff', a + 1, b, 8, 3);
+    }
+    deco(r);
+  });
+}
+
+function load() {
+  hero = { x: 180, y: 520 };
+  vel = { x: 0, y: 0 };
+  hp = CFG.hp[OPT.mode];
+  if (CFG.weapons[wp].from > level) wp = 0;
+  got = 0;
+  inv = 2;
+  fire = 0;
+  thr = 1.5;
+  bossHp = BOSS[L().boss].hp;
+  boss = { x: 180, y: 380 };
+  fight = L().kind === 'boss';
+  met = false;
+  need = L().gifts;
+  pg = 0;
+  zUsed = false;
+  sUsed = false;
+  msgT = 0;
+  balls = [];
+  coal = [];
+  start = null;
+  stick = { x: 0, y: 0 };
+  gifts = Array.from({ length: need }, () => ({ x: 30 + rnd(300), y: 30 + rnd(440) }));
+  const mk = (type) => ({
+    type,
+    x: 20 + rnd(320),
+    y: 20 + rnd(400),
+    hp: 2,
+    cd: 1 + rnd(2),
+    ph: rnd(6),
+    a: rnd(6),
+  });
+  foes =
+    L().kind === 'gifts'
+      ? [
+          ...Array.from({ length: L().snowmen }, () => mk('snow')),
+          ...Array.from({ length: L().wolves }, () => mk('wolf')),
+        ]
+      : [];
+  build();
+  for (const g of gifts)
+    while (blocked(g.x, g.y)) {
+      g.x = 30 + rnd(300);
+      g.y = 30 + rnd(440);
+    }
+  for (const e of foes)
+    while (blocked(e.x, e.y)) {
+      e.x = 20 + rnd(320);
+      e.y = 20 + rnd(400);
+    }
+}
+</script>
+<script>// ===== ИГРОВАЯ ЛОГИКА: герой, враги, боссы, стрельба, диалоги =====
+function foeAI(dt) {
+  const hard = OPT.mode === 'hard' ? 1.25 : OPT.mode === 'easy' ? 0.75 : 1;
+  for (const f of foes) {
+    const d = dist(f, hero);
+    let v = { x: Math.cos(f.a) * 10, y: Math.sin(f.a) * 10 };
+    f.cd -= dt;
+    if (rnd(1) < dt * 0.5) f.a = rnd(6.28);
+    if (f.type === 'wolf') {
+      // волк: замирает, потом делает рывок
+      if (f.cd <= 0 && d < 110) {
+        f.dash = toward(f, hero, 110 * hard);
+        f.cd = 2.4;
+      }
+      if (f.cd > 1.9 && f.dash) v = f.dash;
+      else if (d < 110) v = { x: 0, y: 0 };
+    } else if (d < 120) {
+      // снеговик: держит дистанцию и бросает ледышки
+      const to = toward(f, hero, (14 + level * 4) * hard);
+      v = d > 55 ? to : { x: -to.y, y: to.x };
+      if (f.cd <= 0) {
+        const a = toward(f, hero, 60 * hard);
+        coal.push({ x: f.x, y: f.y, vx: a.x, vy: a.y, snow: true });
+        f.cd = 2.5 + rnd(1.5);
+      }
+    }
+    for (const o of foes)
+      if (o !== f && dist(o, f) < 22) {
+        const p = toward(o, f, 20);
+        v = { x: v.x + p.x, y: v.y + p.y };
+      }
+    const nx = clamp(f.x + v.x * dt, 8, WW - 8),
+      ny = clamp(f.y + v.y * dt, 8, WH - 8);
+    if (!blocked(nx, f.y)) f.x = nx;
+    else f.a += 2;
+    if (!blocked(f.x, ny)) f.y = ny;
+    if (d < 9) hurt();
+  }
+}
+
+function shoot(dt) {
+  const w = CFG.weapons[wp];
+  fire -= dt;
+  if (fire > 0) return;
+  const all = fight ? [boss] : foes;
+  let best,
+    bd = fight ? 150 : 100;
+  for (const f of all) {
+    const d = dist(f, hero);
+    if (d < bd) {
+      bd = d;
+      best = f;
+    }
+  }
+  if (!best) return;
+  fire = w.rate * (sUsed ? 0.75 : 1);
+  const a = toward(hero, best, w.speed),
+    n = w.spread || 1;
+  for (let i = 0; i < n; i++) {
+    const o = (i - (n - 1) / 2) * 0.3,
+      c = Math.cos(o),
+      s = Math.sin(o);
+    balls.push({
+      x: hero.x,
+      y: hero.y,
+      vx: a.x * c - a.y * s,
+      vy: a.x * s + a.y * c,
+      d: w.dmg,
+      r: w.r,
+      c: w.color,
+      pierce: w.pierce,
+      l: 1.5,
+    });
+  }
+  beep(520, 0.04, 0.02);
+}
+
+function talk(p, done) {
+  if (!p || !p.length) return done && done();
+  dlg = { p, done };
+  pg = 0;
+  st = 'talk';
+  keys = {};
+  end();
+}
+
+function startFight() {
+  fight = true;
+  foes = [];
+  coal = [];
+  balls = [];
+  hp = Math.max(hp, CFG.hp[OPT.mode]);
+  boss = { x: 180, y: 380 };
+  thr = 1.5;
+  dash = null;
+  sway = 0;
+  talk(BOSS[L().boss].intro, () => (inv = 2));
+}
+
+function bossDown() {
+  fight = false;
+  coal = [];
+  [523, 659, 784, 1047].forEach((n, i) => beep(n, 0.4, 0.06, 'square', i * 0.15));
+  if (L().ending) {
+    st = 'end';
+    pg = 0;
+  } else
+    talk(BOSS[L().boss].outro, () => afterBoss());
+}
+
+function bossAI(dt) {
+  const B = BOSS[L().boss],
+    p = bossHp > B.hp * 0.66 ? 1 : bossHp > B.hp * 0.33 ? 2 : 3,
+    ice = B.type === 'ring' || B.type === 'both';
+  const shot = (vx, vy) => coal.push({ x: boss.x, y: boss.y, vx, vy, snow: ice });
+  thr -= dt;
+  if (B.type === 'dash') {
+    if (dash && thr > 1.3) {
+      boss.x = clamp(boss.x + dash.x * dt, 20, WW - 20);
+      boss.y = clamp(boss.y + dash.y * dt, 250, 500);
+    }
+  } else boss.x = 180 + Math.sin((sway += dt * p * 0.7)) * 65;
+  if (thr <= 0) {
+    thr = 2 - p * 0.3;
+    volley++;
+    if (B.type === 'ring' || (B.type === 'both' && volley % 2)) {
+      const n = 5 + p * 2;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * 6.28 + volley * 0.4;
+        shot(Math.cos(a) * 48, Math.sin(a) * 48);
+      }
+    } else {
+      const a = toward(boss, hero, 55 + p * 14);
+      if (B.type === 'dash') dash = toward(boss, hero, 70 + p * 15);
+      for (let i = 1 - p; i < p; i++) shot(a.x + i * 22, a.y);
+    }
+  }
+  if (dist(hero, boss) < 16) hurt();
+}
+
+function hurt() {
+  if (inv > 0) return;
+  inv = 1.5;
+  beep(140, 0.3, 0.08, 'sawtooth');
+  if (--hp <= 0) st = 'lose';
+}
+
+function update(dt) {
+  t += dt;
+  for (const s of snow) {
+    s.y += 20 * dt;
+    if (s.y > H) {
+      s.y = 0;
+      s.x = rnd(W);
+    }
+  }
+  if (st !== 'play') return;
+  let ix = stick.x,
+    iy = stick.y;
+  if (keys.ArrowLeft || keys.KeyA) ix = -1;
+  if (keys.ArrowRight || keys.KeyD) ix = 1;
+  if (keys.ArrowUp || keys.KeyW) iy = -1;
+  if (keys.ArrowDown || keys.KeyS) iy = 1;
+  const l = Math.hypot(ix, iy);
+  if (l > 1) {
+    ix /= l;
+    iy /= l;
+  }
+  const grip = Math.min(1, (L().ice ? 1.8 : 14) * dt);
+  const sp = sUsed ? CFG.fastSpeed : CFG.heroSpeed;
+  msgT -= dt;
+  if (!zUsed && dist(hero, ZP) < 14) {
+    zUsed = true;
+    hp++;
+    msg = 'Зере: держи какао! +1 ♥';
+    msgT = 3;
+  }
+  if (!sUsed && dist(hero, SP) < 14) {
+    sUsed = true;
+    msg = 'Салауат: вот быстрые коньки!';
+    msgT = 3;
+  }
+  vel.x += (ix * sp - vel.x) * grip;
+  vel.y += (iy * sp - vel.y) * grip;
+  const nx = clamp(hero.x + vel.x * dt, 8, WW - 8),
+    ny = clamp(hero.y + vel.y * dt, 8, WH - 8);
+  if (!blocked(nx, hero.y)) hero.x = nx;
+  if (!blocked(hero.x, ny)) hero.y = ny;
+  inv -= dt;
+  gifts = gifts.filter((g) => {
+    if (dist(g, hero) < 10) {
+      got++;
+      beep(988);
+      beep(1319, 0.15, 0.05, 'square', 0.08);
+      return false;
+    }
+    return true;
+  });
+  foeAI(dt);
+  shoot(dt);
+  if (!fight) {
+    if (L().kind === 'gifts' && got === need && dist(hero, TREE) < 42) startFight();
+  } else bossAI(dt);
+  if (st === 'play' && !met && dist(hero, MEET) < 16) {
+    met = true;
+    talk(NPC[L().npc][2]);
+  }
+  for (const s of [...coal, ...balls]) {
+    s.x += s.vx * dt;
+    s.y += s.vy * dt;
+  }
+  coal = coal.filter((s) => {
+    if (blocked(s.x, s.y)) return false;
+    if (dist(s, hero) < 6) {
+      hurt();
+      return false;
+    }
+    return s.x > 0 && s.x < WW && s.y > 0 && s.y < WH;
+  });
+  balls = balls.filter((s) => {
+    s.l -= dt;
+    if (s.l < 0) return false;
+    const f = foes.find((f) => dist(s, f) < 7 + s.r && !(s.hit && s.hit.has(f)));
+    if (f) {
+      if (s.pierce) (s.hit = s.hit || new Set()).add(f);
+      f.hp -= s.d;
+      beep(260, 0.05, 0.04);
+      if (f.hp <= 0) foes.splice(foes.indexOf(f), 1);
+      return !!s.pierce;
+    }
+    if (fight && dist(s, boss) < 14 && !(s.hit && s.hit.has(boss))) {
+      beep(330, 0.06, 0.04);
+      if ((bossHp -= s.d) <= 0) bossDown();
+      if (s.pierce) (s.hit = s.hit || new Set()).add(boss);
+      return !!s.pierce;
+    }
+    return s.x > 0 && s.x < WW && s.y > 0 && s.y < WH;
+  });
+}
+</script>
+<script>// ===== МЕНЮ И УПРАВЛЕНИЕ: кнопки, нажатия, пауза, снег в меню =====
+function tap() {
+  au();
+  if (st === 'play') return false;
+  if (st === 'title' || st === 'pause') return true;
+  if (false) {
+  } else if (st === 'talk') {
+    if (++pg >= dlg.p.length) {
+      st = 'play';
+      if (dlg.done) dlg.done();
+    }
+  } else if (st === 'story') {
+    if (++pg >= STORY[L().story].length) {
+      load();
+      st = 'play';
+    }
+  } else if (st === 'end') {
+    if (++pg >= endPages().length) afterEnd();
+  } else if (st === 'clear') {
+    level++;
+    save(level);
+    load();
+    st = 'story';
+  } else if (st === 'lose') {
+    load();
+    st = 'play';
+  } else {
+    level = 1;
+    load();
+    st = 'title';
+    menu('main');
+  }
+  return true;
+}
+
+function saveOpt() {
+  try {
+    localStorage.setItem('subtix-opt', JSON.stringify(OPT));
+  } catch (e) {}
+}
+
+function start_(n) {
+  au();
+  level = n;
+  load();
+  st = 'story';
+  menu();
+}
+
+function nextWeapon() {
+  do {
+    wp = (wp + 1) % CFG.weapons.length;
+  } while (CFG.weapons[wp].from > level);
+  wb.textContent = CFG.weapons[wp].name;
+}
+
+function pause() {
+  if (st === 'play') {
+    st = 'pause';
+    end();
+    menu('pause');
+  }
+}
+
+function menu(page) {
+  ui.classList.toggle('enter', page !== shown);
+  shown = page;
+  ui.innerHTML = '';
+  ui.hidden = !page;
+  hud.hidden = !!page;
+  wb.textContent = CFG.weapons[wp].name;
+  if (!page) return;
+  const add = (tag, text, fn) => {
+    const e = document.createElement(tag);
+    e.textContent = text;
+    if (fn) e.onclick = fn;
+    ui.append(e);
+    return e;
+  };
+  const names = { easy: 'Лёгкий', normal: 'Обычный', hard: 'Сложный' };
+  if (page === 'main') {
+    add('h1', 'СУБТИКС');
+    add('p', 'Сердце Зимы');
+    add('button', '▶ Играть', () => start_(saved()));
+    add('button', 'Выбор уровня', () => menu('levels'));
+    add('button', 'Настройки', () => menu('opts'));
+  }
+  if (page === 'pause') {
+    add('h1', 'Пауза');
+    add('button', 'Продолжить', () => {
+      st = 'play';
+      menu();
+    });
+    add('button', 'Настройки', () => menu('opts'));
+    add('button', 'В меню', () => {
+      st = 'title';
+      menu('main');
+    });
+  }
+  if (page === 'levels') {
+    add('h1', 'Уровни');
+    LEVELS.map((l) => l.name).forEach((n, i) => {
+      add('button', `${i + 1}. ${n}`, () => start_(i + 1)).disabled = i + 1 > saved();
+    });
+    add('button', 'Назад', () => menu('main'));
+  }
+  if (page === 'opts') {
+    add('h1', 'Настройки');
+    const tog = (label, fn) =>
+      add('button', label, () => {
+        au();
+        fn();
+        saveOpt();
+        menu('opts');
+      });
+    tog(
+      'Режим: ' + names[OPT.mode],
+      () => (OPT.mode = { easy: 'normal', normal: 'hard', hard: 'easy' }[OPT.mode]),
+    );
+    tog(
+      'Музыка: ' + Math.round(OPT.music * 100) + '%',
+      () => (OPT.music = OPT.music >= 2 ? 0 : OPT.music + 0.5),
+    );
+    tog(
+      'Звуки: ' + Math.round(OPT.sfx * 100) + '%',
+      () => (OPT.sfx = OPT.sfx >= 2 ? 0 : OPT.sfx + 0.5),
+    );
+    tog('Песня: ' + ['Авто (по уровням)', 'Колокольчики', 'Спокойная'][OPT.song || 0], () => (OPT.song = ((OPT.song || 0) + 1) % 3));
+    tog('Графика: ' + (OPT.hq ? 'высокая' : 'простая'), () => (OPT.hq = !OPT.hq));
+    add('button', 'Назад', () => menu(st === 'pause' ? 'pause' : 'main'));
+  }
+}
+
+function brush(e) {
+  const m = { x: e.clientX, y: e.clientY },
+    dx = mouse ? clamp(m.x - mouse.x, -30, 30) : 0;
+  mouse = m;
+  if (ui.hidden) return;
+  for (const b of ui.querySelectorAll('button')) {
+    const p = piles.get(b.textContent.split(':')[0]),
+      r = b.getBoundingClientRect();
+    if (!p) continue;
+    p.forEach((h, i) => {
+      const px = r.left + i * BIN;
+      if (h > 0 && Math.abs(px - m.x) < 22 && m.y > r.top - 24 && m.y < r.bottom) {
+        for (let n = 0; n < Math.min(h / 2, 3); n++)
+          flakes.push({
+            x: px,
+            y: r.top - rnd(h),
+            vx: dx * 5 + rnd(60) - 30,
+            vy: -rnd(90),
+            s: 2 + rnd(2),
+            loose: true,
+          });
+        p[i] = 0;
+      }
+    });
+  }
+}
+
+function fxLoop(now) {
+  const dt = Math.min((now - before) / 1000, 0.05);
+  before = now;
+  const w = innerWidth,
+    h = innerHeight,
+    d = Math.min(devicePixelRatio || 1, 2);
+  if (fx.width !== Math.round(w * d) || fx.height !== Math.round(h * d)) {
+    fx.width = Math.round(w * d);
+    fx.height = Math.round(h * d);
+  }
+  f.setTransform(d, 0, 0, d, 0, 0);
+  f.clearRect(0, 0, w, h);
+  f.fillStyle = '#fff';
+  if (!ui.hidden) {
+    const max = OPT.hq ? 160 : 60;
+    if (flakes.length < max && rnd(1) < (dt * max) / 4)
+      flakes.push({
+        x: rnd(w),
+        y: -5,
+        vx: rnd(20) - 10,
+        vy: 35 + rnd(45),
+        s: 2 + rnd(3),
+      });
+    const btns = [...ui.querySelectorAll('button')].map((b) => {
+      const key = b.textContent.split(':')[0],
+        r = b.getBoundingClientRect(),
+        n = Math.floor(r.width / BIN);
+      if (!piles.has(key)) piles.set(key, Array(n).fill(0));
+      return { r, p: piles.get(key) };
+    });
+    for (let i = flakes.length - 1; i >= 0; i--) {
+      const s = flakes[i],
+        oy = s.y;
+      if (s.loose) s.vy += 300 * dt;
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      let landed = false;
+      if (!s.loose)
+        for (const { r, p } of btns) {
+          const c = Math.floor((s.x - r.left) / BIN);
+          if (c >= 0 && c < p.length) {
+            const top = r.top - p[c];
+            if (oy <= top && s.y > top) {
+              p[c] = Math.min(p[c] + 1.5, 11);
+              landed = true;
+              break;
+            }
+          }
+        }
+      if (landed || s.y > h) flakes.splice(i, 1);
+      else f.fillRect(s.x, s.y, s.s, s.s);
+    }
+    for (const { r, p } of btns)
+      p.forEach((v, i) => {
+        if (v > 0) f.fillRect(r.left + i * BIN, r.top - v, BIN, v + 2);
+      });
+  } else {
+    flakes.length = 0;
+    if (start && st === 'play') {
+      const l = Math.max(1, Math.hypot(stick.x, stick.y));
+      f.globalAlpha = 0.3;
+      f.beginPath();
+      f.arc(start.x, start.y, 44, 0, 7);
+      f.fill();
+      f.globalAlpha = 0.7;
+      f.beginPath();
+      f.arc(start.x + (stick.x / l) * 40, start.y + (stick.y / l) * 40, 18, 0, 7);
+      f.fill();
+      f.globalAlpha = 1;
+    }
+  }
+  requestAnimationFrame(fxLoop);
+}
+</script>
+<script>// ===== ЯДРО: общие переменные, подключение событий, запуск игры =====
+// ===== ЛОГИКА ИГРЫ: движение, враги, рисование, меню =====
+const x = document.getElementById('c').getContext('2d'),
+  cv = x.canvas;
+
+const OPT = { mode: 'normal', music: 1, sfx: 1, song: 0, hq: true };
+
+try {
+  Object.assign(OPT, JSON.parse(localStorage.getItem('subtix-opt')));
+} catch (e) {}
+
+let wp = 0;
+
+const snap = (v) => Math.round(v * 3) / 3;
+
+const W = 180,
+  H = 320,
+  WW = 360,
+  WH = 640,
+  TREE = { x: 180, y: 560 };
+
+const COL = {
+  r: '#d83a3a',
+  w: '#f4f8ff',
+  s: '#f2b98f',
+  g: '#2f9e5b',
+  y: '#ffd84a',
+  b: '#35508f',
+  o: '#ff8a2a',
+  k: '#1a1a2e',
+};
+
+const HERO = [
+  '..rrrr..',
+  '.rrrrrrw',
+  '..ssss..',
+  '..sksk..',
+  '.gggggg.',
+  'sggggggs',
+  '..bbbb..',
+  '..k..k..',
+];
+
+const GIFT = [
+  '.y....y.',
+  '..y..y..',
+  'rrryyrrr',
+  'rrryyrrr',
+  'yyyyyyyy',
+  'rrryyrrr',
+  'rrryyrrr',
+  'rrryyrrr',
+];
+
+const SNOW = [
+  '..kkkk..',
+  '..wwww..',
+  '..wkwk..',
+  '..wwow..',
+  '.wwwwww.',
+  'wwwkwwww',
+  'wwwwwwww',
+  '.wwwwww.',
+];
+
+const SANTA = [
+  '...rr...',
+  '..rrrrw.',
+  '.wwwwww.',
+  '.skssks.',
+  'wwwwwwww',
+  'rwwwwwwr',
+  'rrkyykrr',
+  '.kk..kk.',
+];
+
+const ZERE = [
+  '..kkkk..',
+  '.kkkkkk.',
+  '.kssssk.',
+  '.ksksks.',
+  'k.oooo.k',
+  'ksoooosk',
+  '..oooo..',
+  '..k..k..',
+];
+
+const SALA = [
+  '..bbbb..',
+  '.bbbbbb.',
+  '..ssss..',
+  '..sksk..',
+  '.yyyyyy.',
+  'syyyyyys',
+  '..kkkk..',
+  '..k..k..',
+];
+
+const ZP = { x: 140, y: 540 },
+  SP = { x: 222, y: 540 };
+
+let pg = 0,
+  zUsed,
+  sUsed,
+  msg = '',
+  msgT = 0;
+
+let st = 'title',
+  level = 1,
+  hp,
+  got,
+  need,
+  boss,
+  bossHp,
+  hero,
+  vel,
+  cam = { x: 0, y: 0 },
+  inv,
+  fire,
+  thr,
+  t = 0,
+  gifts,
+  foes,
+  balls,
+  coal,
+  start = null,
+  stick = { x: 0, y: 0 },
+  keys = {};
+
+const rnd = (n) => Math.random() * n,
+  clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+  dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+const toward = (a, b, s) => {
+  const d = dist(a, b) || 1;
+  return { x: ((b.x - a.x) / d) * s, y: ((b.y - a.y) / d) * s };
+};
+
+const snow = Array.from({ length: 60 }, () => ({ x: rnd(W), y: rnd(H) }));
+
+let ac,
+  note = 0;
+
+// Мелодии: числа это частоты нот, 0 это пауза
+const SONGS = [
+  [659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659, 0, 0, 0],
+  [392, 0, 523, 523, 659, 0, 587, 0, 523, 0, 440, 440, 392, 0, 0, 0],
+];
+
+// музыка теперь в js/stage7.js (TRACKS)
+
+const cache = {};
+
+let ground,
+  props = [],
+  solids = [];
+
+const pine = () =>
+  art(32, 44, (r) => {
+    r('#5a3820', 13, 35, 6, 9);
+    for (let n = 0; n < 3; n++) {
+      const top = 2 + n * 10;
+      for (let j = 0; j < 15; j++) {
+        const half = 2 + Math.floor(j * (0.6 + n * 0.2));
+        r(j % 4 === 3 ? '#14503f' : '#1f6b4f', 16 - half, top + j, half * 2, 1);
+        if (j < 5) r('#eef6ff', 16 - half, top + j, half * 2, 1);
+      }
+      r('#c5d8f0', 9 - n * 2, top + 5, 4, 2);
+      r('#c5d8f0', 19 + n, top + 5, 4, 2);
+    }
+  });
+
+const house = (wall, roof) =>
+  art(60, 58, (r) => {
+    r('#5b4636', 40, 4, 8, 16);
+    r('#eef6ff', 39, 2, 10, 4);
+    r(wall, 8, 28, 44, 28);
+    r('#6b4126', 8, 28, 3, 28);
+    r('#6b4126', 49, 28, 3, 28);
+    r('#6b4126', 8, 40, 44, 2);
+    r('#8c8fa8', 7, 53, 46, 5);
+    for (let j = 0; j < 22; j++) {
+      const half = 8 + Math.floor(j * 1.05);
+      r(j % 4 === 3 ? '#00000055' : roof, 30 - half, 8 + j, half * 2, 1);
+      if (j % 4 === 3) r(roof, 30 - half, 8 + j, half * 2, 1);
+      if (j < 7) r('#eef6ff', 30 - half, 8 + j, half * 2, 1);
+    }
+    r('#eef6ff', 1, 29, 58, 3);
+    for (let i = 3; i < 58; i += 5)
+      r(['#ff4a4a', '#ffd84a', '#4ad17a', '#4ab8ff'][i % 4], i, 33, 2, 3);
+    r('#1f7a4a', 27, 44, 7, 6);
+    r('#ff4a4a', 29, 46, 3, 2);
+    for (let i = 4; i < 56; i += 7) r('#bfe3ff', i, 32, 2, 3 + (i % 3));
+    r('#3d2415', 25, 43, 11, 13);
+    r('#ffd84a', 33, 49, 2, 2);
+    for (const a of [13, 39]) {
+      r('#3d2415', a, 35, 10, 11);
+      r('#ffd36b', a + 1, 36, 8, 9);
+      r('#3d2415', a + 4, 36, 2, 9);
+      r('#eef6ff', a - 1, 45, 12, 2);
+    }
+  });
+
+const pillar = () =>
+  art(20, 46, (r) => {
+    r('#7fc4ee', 4, 8, 12, 36);
+    r('#d6f1ff', 6, 8, 3, 36);
+    r('#4d8fc4', 13, 8, 3, 36);
+    r('#eef6ff', 2, 4, 16, 6);
+    r('#eef6ff', 1, 42, 18, 4);
+  });
+
+const crate = () =>
+  art(18, 18, (r) => {
+    r('#5a3820', 0, 3, 18, 15);
+    r('#b5793d', 2, 5, 14, 11);
+    for (let i = 0; i < 11; i++) r('#5a3820', 3 + i, 5 + i, 2, 2);
+    r('#eef6ff', 0, 0, 18, 5);
+  });
+
+const LAMPS = [
+  [120, 200],
+  [240, 330],
+  [125, 450],
+  [245, 500],
+];
+
+const MEET = { x: 225, y: 470 };
+
+let fight = false,
+  met = false,
+  dlg,
+  dash,
+  volley = 0,
+  sway = 0;
+
+const blocked = (a, b) =>
+  solids.some((s) => a > s.x - 5 && a < s.x + s.w + 5 && b > s.y - 5 && b < s.y + s.h + 5);
+
+const end = () => {
+  start = null;
+  stick = { x: 0, y: 0 };
+};
+
+cv.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  if (!tap()) {
+    start = { x: e.clientX, y: e.clientY };
+    cv.setPointerCapture(e.pointerId);
+  }
+});
+
+cv.addEventListener('pointermove', (e) => {
+  if (start) stick = { x: (e.clientX - start.x) / 40, y: (e.clientY - start.y) / 40 };
+});
+
+cv.addEventListener('pointerup', end);
+
+addEventListener('pointerup', () => {
+  if (ac) ac.resume();
+});
+
+cv.addEventListener('pointercancel', end);
+
+addEventListener('keydown', (e) => {
+  if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
+  keys[e.code] = true;
+  if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) tap();
+});
+
+addEventListener('keyup', (e) => (keys[e.code] = false));
+
+addEventListener('blur', () => {
+  keys = {};
+  end();
+});
+
+let last = performance.now();
+
+function loop(now) {
+  update(Math.min((now - last) / 1000, 0.05));
+  last = now;
+  if (ui.hidden) draw();
+  requestAnimationFrame(loop);
+}
+
+const ui = document.getElementById('ui'),
+  hud = document.getElementById('hud'),
+  wb = document.getElementById('wb');
+
+let shown;
+
+wb.onclick = () => {
+  nextWeapon();
+  wb.blur();
+};
+
+document.getElementById('pb').onclick = pause;
+
+addEventListener('keydown', (e) => {
+  if (e.code === 'KeyQ' && st === 'play') nextWeapon();
+  if (e.code === 'Escape' || e.code === 'KeyP') pause();
+});
+
+addEventListener('blur', pause);
+
+// ===== Снег в меню и джойстик на экране =====
+const fx = document.createElement('canvas');
+
+fx.id = 'fx';
+
+document.body.append(fx);
+
+const f = fx.getContext('2d'),
+  piles = new Map(),
+  flakes = [],
+  BIN = 6;
+
+let mouse = null;
+
+addEventListener('pointermove', brush);
+
+addEventListener('pointerdown', (e) => {
+  mouse = null;
+  brush(e);
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    keys = {};
+    end();
+    pause();
+  }
+});
+
+addEventListener('contextmenu', (e) => e.preventDefault());
+
+let before = performance.now();
+
+load();
+
+menu('main');
+
+requestAnimationFrame(loop);
+
+requestAnimationFrame(fxLoop);
+</script>
+<script>// ===== ДИЗАЙН: вечерний свет, портреты в диалогах. Меняйте цвета и размеры здесь =====
+const shade = document.createElement('canvas');
+shade.width = W;
+shade.height = H;
+const sg = shade.getContext('2d');
+
+// круг света: стирает темноту и добавляет цветное свечение
+// заранее нарисованные круги света: так быстрее, чем градиенты на каждом кадре
+const lightCache = {};
+function lightSprite(r, color) {
+  const key = r + color;
+  if (lightCache[key]) return lightCache[key];
+  const c = document.createElement('canvas');
+  c.width = c.height = r * 2;
+  const g = c.getContext('2d'), gr = g.createRadialGradient(r, r, 2, r, r, r);
+  gr.addColorStop(0, color);
+  gr.addColorStop(1, color.slice(0, 7) + '00');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, r * 2, r * 2);
+  return (lightCache[key] = c);
+}
+function glow(wx, wy, radius, color) {
+  const a = Math.round(wx - cam.x), b = Math.round(wy - cam.y), r = Math.max(4, Math.round(radius / 2) * 2);
+  if (a < -r || a > W + r || b < -r || b > H + r) return;
+  sg.globalCompositeOperation = 'destination-out';
+  sg.drawImage(lightSprite(r, '#000000ff'), a - r, b - r);
+  x.drawImage(lightSprite(r, color), a - r, b - r);
+}
+
+function lights() {
+  if (!OPT.hq) return;
+  sg.globalCompositeOperation = 'source-over';
+  sg.clearRect(0, 0, W, H);
+  sg.fillStyle = L().night;
+  sg.fillRect(0, 0, W, H);
+  const flicker = Math.sin(t * 4) * 2;
+  glow(hero.x, hero.y, 58 * (L().sight || 1), '#fff2c020');
+  for (const [a, b] of LAMPS) glow(a, b - 20, 46 + flicker, '#ffb84a55');
+  if (['village', 'factory'].includes(L().theme)) for (const p of props) glow(p.x, p.y - 14, 40, '#ffa03a38');
+  if (L().kind === 'gifts') glow(TREE.x, TREE.y - 14, 56 + flicker, '#ffd84a40');
+  for (const g of gifts) glow(g.x, g.y, 18, '#ff6a8a45');
+  if (fight) glow(boss.x, boss.y, 60, '#8ad0ff45');
+  x.drawImage(shade, 0, 0);
+}
+
+// рамка диалога и крупный портрет того, кто говорит
+const FACE = {
+  Зере: 'zere', Салауат: 'sala', Субтикс: 'hero', Санта: 'santa', Хмур: 'hmur', Шип: 'elf',
+  Джек: 'jack', Король: 'king', 'Дед Макар': 'makar', Искра: 'iskra', Пуговка: 'button',
+  Тимур: 'timur', 'Ажеке Айсулу': 'aisulu',
+};
+const drawWorld = draw;
+draw = function () {
+  drawWorld();
+  if (!['story', 'talk', 'end'].includes(st)) return;
+  const pages = st === 'end' ? endPages() : st === 'talk' ? dlg.p : STORY[L().story];
+  x.strokeStyle = '#f6dfad';
+  x.lineWidth = 2;
+  x.strokeRect(3, 93, W - 6, 134);
+  const name = FACE[pages[pg] && pages[pg][0]];
+  if (!name) return;
+  const [rows, pal] = LOOK[name];
+  const face = bake(name + 0, [...rows, ...LEGS[0]], { ...base, ...pal });
+  x.fillStyle = '#1b2a55';
+  x.fillRect(66, 40, 48, 54);
+  x.strokeRect(66, 40, 48, 54);
+  x.imageSmoothingEnabled = false;
+  x.drawImage(face, 69, 42, face.width * 3, face.height * 3);
+};
+</script>
+<script>// ===== ГЛАВНОЕ МЕНЮ: картинка и расположение =====
+// Уютная комната с камином: анимируется (огонь, гирлянда, снег за окном)
+function drawRoom(g, tt) {
+  const r = (c, a, b, w, h) => { g.fillStyle = c; g.fillRect(a, b, w, h); };
+  r('#4a2a1a', 0, 0, 240, 136);
+  for (let j = 0; j < 136; j += 8) r('#3b2114', 0, j, 240, 1);
+  r('#6b4226', 0, 114, 240, 22);
+  for (let j = 114; j < 136; j += 6) r('#55331c', 0, j, 240, 1);
+  g.fillStyle = '#ff9a3c22'; g.beginPath(); g.ellipse(120, 90, 80 + Math.sin(tt * 9) * 3, 40, 0, 0, 7); g.fill();
+  // окно
+  r('#7a4a28', 170, 18, 58, 50); r('#0f1e48', 174, 22, 50, 42);
+  for (let i = 0; i < 14; i++) r('#cfe0ff', 176 + ((i * 37) % 46), 24 + ((i * 17) % 20), 1, 1);
+  for (let i = 0; i < 4; i++) { const px = 180 + i * 12; for (let j = 0; j < 14; j++) r('#08122e', px - j / 2, 50 + j, j + 1, 1); }
+  r('#dbe8f8', 174, 60, 50, 4);
+  for (let i = 0; i < 10; i++) r('#ffffff', 174 + ((i * 29 + tt * 12) % 50), 22 + ((i * 13 + tt * 22) % 40), 1, 1);
+  r('#7a4a28', 198, 22, 2, 42); r('#7a4a28', 174, 42, 50, 2);
+  // камин
+  r('#8a4b32', 84, 40, 72, 74);
+  for (let j = 40; j < 114; j += 6) for (let a = 84 + ((j / 6) % 2) * 6; a < 156; a += 12) r('#6e3a28', a, j, 1, 6), r('#6e3a28', 84, j, 72, 1);
+  r('#6b3a22', 78, 34, 84, 7); r('#a6683a', 78, 34, 84, 2);
+  r('#150a06', 98, 62, 44, 52);
+  r('#5a3820', 104, 106, 32, 6);
+  for (let i = 0; i < 7; i++) {
+    const h = 14 + Math.sin(tt * 8 + i * 1.7) * 5 + (i % 3) * 4, ax = 102 + i * 5;
+    r('#ff5a1a', ax, 106 - h, 5, h); r('#ffb02e', ax + 1, 106 - h * 0.7, 3, h * 0.7); r('#ffe27a', ax + 1, 106 - h * 0.35, 3, h * 0.35);
+  }
+  ['#d83a3a', '#2f9e5b', '#8a4ac0'].forEach((c, i) => { r(c, 92 + i * 24, 41, 5, 11); r('#f4f8ff', 92 + i * 24, 41, 5, 2); r(c, 92 + i * 24 - 2, 50, 7, 3); });
+  // венок и бант
+  g.strokeStyle = '#1f7a4a'; g.lineWidth = 4; g.beginPath(); g.arc(120, 22, 11, 0, 7); g.stroke();
+  r('#d83a3a', 114, 28, 12, 4); r('#d83a3a', 118, 14, 4, 6);
+  // ёлка
+  for (let j = 0; j < 80; j++) { const hw = 3 + j * 0.28 + (j % 14) * 0.5; r(j % 14 < 2 ? '#2f8f5a' : '#1f6b4a', 36 - hw, 28 + j, hw * 2, 1); }
+  r('#5a3820', 33, 108, 6, 6);
+  for (let i = 0; i < 16; i++) r(['#ffd84a', '#ff5a5a', '#6ad1ff', '#ffffff'][(i + Math.floor(tt * 2)) % 4], 22 + ((i * 11) % 28), 40 + ((i * 7) % 62), 2, 2);
+  r('#ffd84a', 33, 22, 6, 6); r('#ffd84a', 35, 19, 2, 12);
+  [['#d83a3a', 14], ['#3a6fd8', 44], ['#2f9e5b', 56]].forEach(([c, a]) => { r(c, a, 106, 12, 9); r('#ffd84a', a + 5, 106, 2, 9); });
+  // гирлянда
+  for (let i = 0; i < 40; i++) {
+    const a = i * 6, b = 3 + Math.sin(i / 3) * 3;
+    r('#2a1a10', a, b + 1, 6, 1);
+    r(['#d83a3a', '#ffd84a', '#4ad17a', '#4ab8ff'][(i + Math.floor(tt * 2)) % 4], a + 2, b + 2, 2, 3);
+  }
+  // ковёр и герои
+  g.fillStyle = '#2f6b3a'; g.beginPath(); g.ellipse(120, 124, 56, 9, 0, 0, 7); g.fill();
+  g.strokeStyle = '#a83a3a'; g.lineWidth = 1; g.beginPath(); g.ellipse(120, 124, 50, 7, 0, 0, 7); g.stroke();
+  [['zere', 96], ['hero', 114], ['sala', 132]].forEach(([name, a], i) => {
+    const [rows, pal] = LOOK[name];
+    g.drawImage(bake(name + 0, [...rows, ...LEGS[0]], { ...base, ...pal }), a, 100 + Math.round(Math.sin(tt * 3 + i) * 1));
+  });
+}
+function menuScene() {
+  const c = document.createElement('canvas');
+  c.width = 240; c.height = 136; c.id = 'scene';
+  drawRoom(c.getContext('2d'), 0);
+  return c;
+}
+function roomLoop(now) {
+  const c = document.getElementById('scene');
+  if (c && !ui.hidden) drawRoom(c.getContext('2d'), now / 1000);
+  requestAnimationFrame(roomLoop);
+}
+requestAnimationFrame(roomLoop);
+
+const plainMenu = menu;
+menu = function (page) {
+  plainMenu(page);
+  ui.dataset.page = page || '';
+  if (page !== 'main') return;
+  const play = ui.querySelector('button');
+  play.textContent = `▶ Играть · уровень ${saved()}`;
+  ui.insertBefore(menuScene(), play);
+};
+shown = null;
+menu('main');
+</script>
+<script>// ===== РЕМАСТЕР: панель интерфейса, повороты героев, следы и снежная пыль, вспышка урона =====
+window.HUD2 = true; // отключает старый текстовый интерфейс в render.js
+
+const puffs = [];
+let stepT = 0, side = 1, flash = 0;
+
+// --- персонажи смотрят в сторону движения (p.fl = true: влево) ---
+const personRight = person;
+person = function (name, p, walk, k = 1) {
+  if (!p.fl) return personRight(name, p, walk, k);
+  const px = snap(p.x - cam.x);
+  x.save();
+  x.translate(px, 0);
+  x.scale(-1, 1);
+  x.translate(-px, 0);
+  personRight(name, p, walk, k);
+  x.restore();
+};
+
+// --- вспышка при ударе ---
+const hurtPlain = hurt;
+hurt = function () {
+  const before = inv;
+  hurtPlain();
+  if (inv > before) flash = 0.3;
+};
+
+// --- следы на снегу и снежная пыль под ногами ---
+const updatePlain = update;
+update = function (dt) {
+  updatePlain(dt);
+  if (st !== 'play') return;
+  flash = Math.max(0, flash - dt);
+  if (vel.x < -6) hero.fl = true;
+  else if (vel.x > 6) hero.fl = false;
+  for (const f of foes) f.fl = hero.x < f.x;
+  if (fight) boss.fl = hero.x < boss.x;
+  if (Math.hypot(vel.x, vel.y) > 15 && (stepT -= dt) <= 0) {
+    stepT = 0.16;
+    side = -side;
+    ground.getContext('2d').fillStyle = '#9fb6da';
+    ground.getContext('2d').fillRect(Math.round(hero.x - 1 + side * 2), Math.round(hero.y + 6), 2, 2);
+    puffs.push({ x: hero.x, y: hero.y + 7, vx: rnd(16) - 8, vy: -rnd(14), l: 0.5 });
+  }
+  for (const p of puffs) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt; }
+  while (puffs.length && puffs[0].l <= 0) puffs.shift();
+};
+
+// --- панель сверху: сердца, подарки, полоса босса ---
+const HEART = ['.xx.xx.', 'xxxxxxx', 'xxxxxxx', '.xxxxx.', '..xxx..', '...x...'];
+function txt(s, a, b, size, col, align = 'left') {
+  x.font = `bold ${size}px monospace`;
+  x.textAlign = align;
+  x.fillStyle = COL.k; x.fillText(s, a + 1, b + 1);
+  x.fillStyle = col; x.fillText(s, a, b);
+}
+function hud2() {
+  if (st === 'title') return;
+  x.fillStyle = '#2a1a12d9'; x.fillRect(0, 0, W, 22);
+  x.fillStyle = '#8a5a32'; x.fillRect(0, 22, W, 2);
+  const maxHp = Math.max(CFG.hp[OPT.mode], hp), blink = hp <= 1 && Math.floor(t * 4) % 2;
+  for (let i = 0; i < maxHp; i++)
+    HEART.forEach((row, j) => [...row].forEach((c, a) => {
+      if (c === 'x') box(i < hp ? (blink ? '#ffffff' : '#e03a4a') : '#4a2a30', 5 + i * 9 + a, 7 + j, 1, 1);
+    }));
+  txt(L().name, W / 2 - 2, 15, L().name.length > 12 ? 6 : 8, COL.y, 'center');
+  if (!fight) {
+    x.drawImage(bake('gift', PRESENT, COL), W - 46, 5);
+    txt(`${got}/${need}`, W - 30, 16, 9, got === need ? COL.y : COL.w);
+  } else {
+    const B = BOSS[L().boss], r = clamp(bossHp / B.hp, 0, 1);
+    x.fillStyle = '#141427'; x.fillRect(19, 28, 142, 9);
+    x.fillStyle = '#5a1a22'; x.fillRect(21, 30, 138, 5);
+    x.fillStyle = r > 0.33 ? '#e03a4a' : '#ff8a2a'; x.fillRect(21, 30, Math.round(138 * r), 5);
+    txt(B.name, W / 2, 46, 8, COL.w, 'center');
+  }
+}
+
+const drawPlain = draw;
+draw = function () {
+  drawPlain();
+  x.setTransform(3, 0, 0, 3, 0, 0);
+  for (const p of puffs) box('#ffffff' + Math.round(clamp(p.l * 2, 0, 1) * 255).toString(16).padStart(2, '0'), p.x - cam.x, p.y - cam.y, 2, 2);
+  if (flash > 0) { x.fillStyle = `rgba(255,50,60,${flash})`; x.fillRect(0, 0, W, H); }
+  hud2();
+};
+</script>
+<script>// ===== АРСЕНАЛ: оружие, способности (E, R), монеты и улучшения =====
+// Цены и параметры оружия: js/config.js. Улучшения: список UP ниже.
+const UP = {
+  dmg: { name: 'Урон', max: 5, price: 20 },
+  hp: { name: 'Жизни', max: 3, price: 40 },
+  spd: { name: 'Скорость', max: 4, price: 25 },
+  rate: { name: 'Темп стрельбы', max: 5, price: 30 },
+};
+const upLv = (k) => Save.data.upgrades[k] || 0;
+const upCost = (k) => UP[k].price * (upLv(k) + 1);
+const dm = () => 1 + 0.1 * upLv('dmg');
+const owned = (i) => {
+  const w = CFG.weapons[i];
+  return w.price ? Save.data.weapons.includes(i) : (w.from || 1) <= level;
+};
+const addCoins = (n) => n > 0 && Save.update((d) => { d.coins += n; });
+const BASE = { heroSpeed: CFG.heroSpeed, fastSpeed: CFG.fastSpeed };
+let cdN = 0, cdS = 0, shieldT = 0, fx2 = [], mines = [];
+
+function hitFoe(f, d) {
+  f.hp -= d;
+  beep(260, 0.05, 0.04);
+  const i = foes.indexOf(f);
+  if (f.hp <= 0 && i >= 0) foes.splice(i, 1);
+}
+function hitBoss(d) {
+  if (!fight) return;
+  beep(330, 0.06, 0.04);
+  if ((bossHp -= d) <= 0) bossDown();
+}
+const hitAny = (t, d) => (t === boss ? hitBoss(d) : hitFoe(t, d));
+
+// --- способности ---
+function nova() {
+  if (st !== 'play' || cdN > 0) return;
+  cdN = 9;
+  beep(180, 0.4, 0.08, 'sawtooth');
+  for (const f of [...foes]) if (dist(f, hero) < 72) { hitFoe(f, 2 * dm()); const a = toward(hero, f, 40); f.x += a.x; f.y += a.y; }
+  if (fight && dist(boss, hero) < 82) hitBoss(3 * dm());
+  coal = coal.filter((s) => dist(s, hero) > 72);
+  fx2.push({ k: 'ring', x: hero.x, y: hero.y, t: 0, max: 0.5, r: 72, c: '#bfe8ff' });
+}
+function shield() {
+  if (st !== 'play' || cdS > 0) return;
+  cdS = 16;
+  shieldT = 3;
+  beep(660, 0.2, 0.05);
+}
+
+// --- стрельба: обычные снаряды, бумеранг, мины, цепная молния ---
+shoot = function (dt) {
+  const w = CFG.weapons[wp];
+  const all = fight ? [boss] : foes;
+  for (const f of all) { // скорость цели нужна, чтобы стрелять с упреждением
+    f.vx = dt > 0 ? (f.x - (f.lx ?? f.x)) / dt : 0;
+    f.vy = dt > 0 ? (f.y - (f.ly ?? f.y)) / dt : 0;
+    f.lx = f.x; f.ly = f.y;
+  }
+  fire -= dt;
+  if (fire > 0) return;
+  let best, bd = w.range || (fight ? 150 : 100);
+  for (const f of all) { const d = dist(f, hero); if (d < bd) { bd = d; best = f; } }
+  if (!best) return;
+  fire = w.rate * (sUsed ? 0.75 : 1) * (1 - 0.06 * upLv('rate'));
+  const sp = w.speed || 100, tt = Math.min(bd / sp, 0.7), a = toward(hero, { x: best.x + (best.vx || 0) * tt, y: best.y + (best.vy || 0) * tt }, sp), d = w.dmg * dm();
+  if (w.type === 'mine') {
+    const m = toward(hero, best, Math.min(bd, 70));
+    mines.push({ x: hero.x + m.x, y: hero.y + m.y, t: 1.1, r: w.radius, d });
+  } else if (w.type === 'chain') {
+    let from = hero, left = [...all], pts = [{ x: hero.x, y: hero.y }];
+    for (let i = 0; i < w.chain; i++) {
+      let nx, nd = w.range;
+      for (const f of left) { const q = dist(f, from); if (q < nd) { nd = q; nx = f; } }
+      if (!nx) break;
+      left.splice(left.indexOf(nx), 1);
+      pts.push({ x: nx.x, y: nx.y });
+      hitAny(nx, d);
+      from = nx;
+    }
+    fx2.push({ k: 'bolt', pts, t: 0, max: 0.18, c: w.color });
+    beep(900, 0.08, 0.03);
+  } else {
+    const n = w.spread || 1;
+    for (let i = 0; i < n; i++) {
+      const o = (i - (n - 1) / 2) * 0.3 + (w.jitter ? (rnd(2) - 1) * w.jitter : 0), c = Math.cos(o), s = Math.sin(o);
+      balls.push({ x: hero.x, y: hero.y, vx: a.x * c - a.y * s, vy: a.x * s + a.y * c, d, r: w.r, c: w.color,
+        pierce: w.pierce, l: w.life || 1.5, boom: w.type === 'boomerang', sp: w.speed });
+    }
+    beep(520, 0.04, 0.02);
+  }
+};
+
+nextWeapon = function () {
+  do wp = (wp + 1) % CFG.weapons.length; while (!owned(wp));
+  wb.textContent = CFG.weapons[wp].name;
+};
+
+// --- обновление: бумеранги, мины, монеты ---
+const updateBase = update;
+update = function (dt) {
+  if (st !== 'play') return updateBase(dt);
+  CFG.heroSpeed = BASE.heroSpeed * (1 + 0.05 * upLv('spd'));
+  CFG.fastSpeed = BASE.fastSpeed * (1 + 0.05 * upLv('spd'));
+  const n0 = foes.length, g0 = got, f0 = fight;
+  cdN = Math.max(0, cdN - dt); cdS = Math.max(0, cdS - dt); shieldT = Math.max(0, shieldT - dt);
+  for (const s of balls) if (s.boom) {
+    s.t = (s.t || 0) + dt;
+    if (s.t > 0.7) { const a = toward(s, hero, s.sp); s.vx = a.x; s.vy = a.y; }
+    if (s.t > 0.75 && dist(s, hero) < 8) s.l = -1;
+  }
+  updateBase(dt);
+  for (const m of mines) {
+    if ((m.t -= dt) > 0) continue;
+    for (const f of [...foes]) if (dist(f, m) < m.r) hitFoe(f, m.d);
+    if (fight && dist(boss, m) < m.r + 10) hitBoss(m.d);
+    fx2.push({ k: 'ring', x: m.x, y: m.y, t: 0, max: 0.35, r: m.r, c: '#ffb02e' });
+    beep(120, 0.3, 0.1, 'sawtooth');
+  }
+  mines = mines.filter((m) => m.t > 0);
+  for (const e of fx2) e.t += dt;
+  fx2 = fx2.filter((e) => e.t < e.max);
+  let c = Math.max(0, n0 - foes.length);
+  if (!f0 && fight) c = 0;
+  c += (got - g0) * 2;
+  if (f0 && !fight && bossHp <= 0) c += 20;
+  addCoins(c);
+};
+
+const hurtOuter = hurt;
+hurt = function () { if (shieldT <= 0) hurtOuter(); };
+const loadBase = load;
+load = function () {
+  loadBase();
+  if (!owned(wp)) wp = 0;
+  hp += upLv('hp');
+  cdN = cdS = shieldT = 0; mines = []; fx2 = [];
+};
+
+// --- рисование эффектов и кнопки на экране ---
+const coinsEl = document.createElement('div'), ab1 = document.createElement('button'), ab2 = document.createElement('button');
+coinsEl.id = 'coins'; ab1.id = 'ab1'; ab2.id = 'ab2';
+ab1.onclick = nova; ab2.onclick = shield;
+hud.append(coinsEl, ab1, ab2);
+const setText = (el, s) => { if (el._t !== s) { el._t = s; el.textContent = s; } };
+const drawArsenal = draw;
+draw = function () {
+  drawArsenal();
+  x.setTransform(3, 0, 0, 3, 0, 0);
+  for (const m of mines) {
+    const a = m.x - cam.x, b = m.y - cam.y;
+    box(Math.floor(t * 6) % 2 ? '#ff4a4a' : '#ffd84a', a - 3, b - 2, 6, 4);
+    box('#5a3820', a - 3, b + 2, 6, 2);
+  }
+  for (const e of fx2) {
+    x.globalAlpha = 1 - e.t / e.max;
+    x.strokeStyle = e.c; x.lineWidth = 2; x.beginPath();
+    if (e.k === 'ring') x.arc(e.x - cam.x, e.y - cam.y, e.r * (e.t / e.max), 0, 7);
+    else e.pts.forEach((p, i) => (i ? x.lineTo(p.x - cam.x, p.y - cam.y + Math.sin(i * 9 + t * 60)) : x.moveTo(p.x - cam.x, p.y - cam.y)));
+    x.stroke();
+    x.globalAlpha = 1;
+  }
+  if (shieldT > 0) {
+    x.strokeStyle = '#6ad1ff'; x.lineWidth = 1.5; x.beginPath();
+    x.arc(hero.x - cam.x, hero.y - cam.y, 13 + Math.sin(t * 10), 0, 7); x.stroke();
+  }
+  setText(coinsEl, `⭐ ${Save.data.coins}`);
+  setText(ab1, cdN > 0 ? `❄ ${Math.ceil(cdN)}` : '❄ Взрыв');
+  setText(ab2, cdS > 0 ? `🛡 ${Math.ceil(cdS)}` : '🛡 Щит');
+  ab1.disabled = cdN > 0; ab2.disabled = cdS > 0;
+};
+addEventListener('keydown', (e) => { if (e.code === 'KeyE') nova(); if (e.code === 'KeyR') shield(); });
+
+// --- меню: кнопка «Арсенал» и сам магазин ---
+const menuBase = menu;
+menu = function (page) {
+  menuBase(page);
+  if (page === 'main') {
+    const b = document.createElement('button');
+    b.textContent = '⭐ Арсенал';
+    b.onclick = () => menu('shop');
+    const btns = ui.querySelectorAll('button');
+    ui.insertBefore(b, btns[btns.length - 1]);
+  }
+  if (page !== 'shop') return;
+  const add = (tag, text, fn) => { const e = document.createElement(tag); e.textContent = text; if (fn) e.onclick = fn; ui.append(e); return e; };
+  const coins = Save.data.coins;
+  add('h1', 'Арсенал');
+  add('p', `Монеты: ${coins}`);
+  for (const k in UP) {
+    const maxed = upLv(k) >= UP[k].max;
+    add('button', `${UP[k].name} ${upLv(k)}/${UP[k].max}${maxed ? '' : ' · ' + upCost(k)}`, () => {
+      Save.update((d) => { d.coins -= upCost(k); d.upgrades[k] = upLv(k) + 1; });
+      menu('shop');
+    }).disabled = maxed || coins < upCost(k);
+  }
+  CFG.weapons.forEach((w, i) => {
+    if (!w.price) return;
+    if (owned(i)) add('button', '✓ ' + w.name).disabled = true;
+    else add('button', `${w.name} · ${w.price}`, () => {
+      Save.update((d) => { d.coins -= w.price; d.weapons.push(i); });
+      menu('shop');
+    }).disabled = coins < w.price;
+  });
+  add('button', 'Назад', () => menu('main'));
+};
+</script>
+<script>// ===== ПРОДОЛЖЕНИЕ: новые враги (турель, летучая мышь), ветер, сосульки, боссы 6-10, награда =====
+Object.assign(FACE, { Метелица: 'metel', Голем: 'golem', Двойник: 'mirror', Хранитель: 'keeper', Стужа: 'queen',
+  Карлыгаш: 'vend', Борис: 'miner', Ерлан: 'fisher', Мирас: 'apprentice', Снегурочка: 'snegur' });
+
+// --- спрайты врагов ---
+function foeSprite(f) {
+  if (f.type === 'wolf') return bake('wolf', WOLF, { a: '#6f86b8', k: '#ff4a4a', w: '#eef6ff' });
+  if (f.type === 'bat') return bake('bat', BAT, { a: '#4a3a7a', r: '#ff4a4a' });
+  if (f.type === 'turret') return bake('turret', TURRET, { b: '#5ab8f0', w: '#e8fbff', k: '#2b3350' });
+  return bake('snowman', SNOWMAN, COL);
+}
+
+// --- поведение турелей (стоят и стреляют крестом) и летучих мышей (быстро кружат) ---
+const isSpecial = (f) => f.type === 'bat' || f.type === 'turret';
+const foeAIBase = foeAI;
+foeAI = function (dt) {
+  const sp = foes.filter(isSpecial);
+  if (sp.length) foes = foes.filter((f) => !isSpecial(f));
+  foeAIBase(dt);
+  if (!sp.length) return;
+  foes = foes.concat(sp);
+  for (const f of sp) {
+    f.cd -= dt;
+    const d = dist(f, hero);
+    if (f.type === 'bat') {
+      f.ph += dt * 5;
+      const to = toward(f, hero, 48 + level * 2);
+      f.x = clamp(f.x + to.x * dt + Math.cos(f.ph) * 30 * dt, 8, WW - 8);
+      f.y = clamp(f.y + to.y * dt + Math.sin(f.ph * 1.3) * 30 * dt, 8, WH - 8);
+    } else if (f.cd <= 0 && d < 170) {
+      f.cd = 2.2;
+      f.a = (f.a || 0) + 0.4;
+      for (let i = 0; i < 4; i++) coal.push({ x: f.x, y: f.y, vx: Math.cos(f.a + i * 1.571) * 50, vy: Math.sin(f.a + i * 1.571) * 50, snow: true });
+    }
+    if (d < 9) hurt();
+  }
+};
+
+// --- механики: ветер и падающие сосульки ---
+let ice2 = [], iceT = 1, bsA = 0;
+const loadM = load;
+load = function () {
+  loadM();
+  ice2 = []; iceT = 1; bsA = 0;
+  const Lv = L();
+  const add = (type, n, hp) => {
+    for (let i = 0; i < n; i++) {
+      const f = { type, x: 20 + rnd(320), y: 20 + rnd(400), hp, cd: 1 + rnd(2), ph: rnd(6), a: rnd(6) };
+      while (blocked(f.x, f.y) || dist(f, hero) < 80) { f.x = 20 + rnd(320); f.y = 20 + rnd(400); }
+      foes.push(f);
+    }
+  };
+  add('turret', Lv.turrets || 0, 4);
+  add('bat', Lv.bats || 0, 1);
+};
+const updateM = update;
+update = function (dt) {
+  updateM(dt);
+  if (st !== 'play') return;
+  const Lv = L();
+  if (Lv.wind) {
+    const nx = clamp(hero.x + Math.sin(t * 0.5) * Lv.wind * dt, 8, WW - 8);
+    if (!blocked(nx, hero.y)) hero.x = nx;
+  }
+  if (Lv.icicles) {
+    if ((iceT -= dt) <= 0) {
+      iceT = 1.6;
+      ice2.push({ x: clamp(hero.x + rnd(90) - 45, 12, WW - 12), y: clamp(hero.y + rnd(90) - 45, 12, WH - 12), t: 1 });
+    }
+    for (const c of ice2) if ((c.t -= dt) <= 0) {
+      c.done = true;
+      if (dist(c, hero) < 14) hurt();
+      fx2.push({ k: 'ring', x: c.x, y: c.y, t: 0, max: 0.3, r: 14, c: '#bfe8ff' });
+    }
+    ice2 = ice2.filter((c) => !c.done);
+  }
+};
+const drawM = draw;
+draw = function () {
+  drawM();
+  if (st === 'title') return;
+  x.setTransform(3, 0, 0, 3, 0, 0);
+  for (const c of ice2) {
+    x.fillStyle = `rgba(255,60,60,${0.25 + (1 - c.t) * 0.4})`;
+    x.beginPath(); x.arc(c.x - cam.x, c.y - cam.y, 14 * (1.1 - c.t * 0.4), 0, 7); x.fill();
+  }
+  if (L().wind && st === 'play') txt(Math.sin(t * 0.5) > 0 ? 'ветер →' : '← ветер', W - 6, 38, 8, '#bfe8ff', 'right');
+};
+
+// --- новые боссы ---
+const bossBase = bossAI;
+bossAI = function (dt) {
+  const B = BOSS[L().boss];
+  if (!['spiral', 'slam', 'mirror', 'clock', 'final'].includes(B.type)) return bossBase(dt);
+  const p = bossHp > B.hp * 0.66 ? 1 : bossHp > B.hp * 0.33 ? 2 : 3;
+  const shot = (vx, vy) => coal.push({ x: boss.x, y: boss.y, vx, vy, snow: true });
+  const ring = (n, sp, off = 0) => { for (let i = 0; i < n; i++) shot(Math.cos(off + (i / n) * 6.283) * sp, Math.sin(off + (i / n) * 6.283) * sp); };
+  const fan = (sp) => { const a = toward(boss, hero, sp); for (let i = -p; i <= p; i++) { const c = Math.cos(i * 0.23), s = Math.sin(i * 0.23); shot(a.x * c - a.y * s, a.x * s + a.y * c); } };
+  const snowman = () => foes.length < 4 && foes.push({ type: 'snow', x: boss.x, y: boss.y + 20, hp: 2, cd: 2, ph: 0, a: 0 });
+  thr -= dt;
+  if (B.type === 'spiral') { // Метелица: вращающийся поток снега
+    boss.x = 180 + Math.sin((sway += dt * 0.5)) * 80;
+    if (thr <= 0) { thr = 0.14 - p * 0.015; bsA += 0.55; const v = 45 + p * 8; shot(Math.cos(bsA) * v, Math.sin(bsA) * v); if (p > 1) shot(-Math.cos(bsA) * v, -Math.sin(bsA) * v); }
+  } else if (B.type === 'slam') { // Голем: идёт на героя и бьёт кольцом
+    const to = toward(boss, hero, 16 + p * 5);
+    boss.x = clamp(boss.x + to.x * dt, 30, WW - 30); boss.y = clamp(boss.y + to.y * dt, 260, 470);
+    if (thr <= 0) { thr = 3 - p * 0.5; ring(8 + p * 4, 55, rnd(6)); if (p >= 2) snowman(); }
+  } else if (B.type === 'mirror') { // Двойник: появляется рядом и стреляет веером
+    if (thr <= 0) { thr = 2.2 - p * 0.35; boss.x = clamp(hero.x + (rnd(2) - 1) * 90, 30, WW - 30); boss.y = clamp(hero.y - 90 - rnd(40), 250, 430); fan(60 + p * 10); }
+  } else if (B.type === 'clock') { // Хранитель: вращающиеся стрелки
+    boss.x = 180 + Math.sin((sway += dt * 0.3)) * 50; bsA += dt * 1.2;
+    if (thr <= 0) { thr = 0.22; const n = 2 + p; for (let k = 0; k < n; k++) shot(Math.cos(bsA + (k * 6.283) / n) * 48, Math.sin(bsA + (k * 6.283) / n) * 48); }
+  } else { // Стужа: три фазы, смешивает все приёмы
+    boss.x = 180 + Math.sin((sway += dt * 0.45)) * 70;
+    if (thr <= 0) {
+      thr = [1.8, 1.3, 0.9][p - 1]; volley++;
+      const m = volley % 3;
+      if (m === 0) ring(10 + p * 3, 52, (bsA += 0.3)); else if (m === 1) fan(62); else if (p > 1) snowman(); else ring(6, 40, rnd(6));
+    }
+  }
+  if (dist(hero, boss) < 16) hurt();
+};
+
+// --- награда за прохождение: золотой герой и монеты ---
+const bossDownM = bossDown;
+bossDown = function () {
+  bossDownM();
+  if (L().final) {
+    Save.update((d) => { d.prize = true; d.coins += 500; });
+  }
+};
+</script>
+<script>// ===== ГРАФИКА: объёмные спрайты, мягкие тени, декор, эффекты =====
+const bakeFlat = bake;
+bake = function (key, rows, pal) {
+  if (cache['v' + key]) return cache['v' + key];
+  const c = bakeFlat(key, rows, pal), g = c.getContext('2d');
+  // свет сверху слева, тень снизу справа (только внутри контура)
+  rows.forEach((row, j) => [...row].forEach((p, i) => {
+    if (p === '.') return;
+    const air = (a, b) => !rows[b] || !rows[b][a] || rows[b][a] === '.';
+    const col = air(i, j - 1) || air(i - 1, j) ? '#ffffff55' : air(i, j + 1) || air(i + 1, j) || j > rows.length * 0.7 ? '#10103055' : null;
+    if (col) { g.fillStyle = col; g.fillRect(i + 1, j + 1, 1, 1); }
+  }));
+  return (cache['v' + key] = c);
+};
+stamp = function (im, p, k) {
+  const a = p.x - cam.x, b = p.y - cam.y, w = im.width * k, h = im.height * k;
+  x.imageSmoothingEnabled = false;
+  x.fillStyle = '#0a153045';
+  x.beginPath(); x.ellipse(a, b + h / 2 - 1, w * 0.4, 2.5, 0, 0, 7); x.fill();
+  const bob = Math.sin(t * 3 + p.x) > 0.6 ? 1 / 3 : 0;
+  x.drawImage(im, snap(a - w / 2), snap(b - h / 2 - bob), w, h);
+};
+
+const loadFlat = load;
+load = function () {
+  loadFlat();
+  const g = ground.getContext('2d');
+  let s = level * 97;
+  const r = (n) => (s = (s * 16807) % 2147483647) % n;
+  const oval = (c, a, b, w, h) => { g.fillStyle = c; g.beginPath(); g.ellipse(a, b, w, h, 0, 0, 7); g.fill(); };
+  const theme = L().theme;
+  for (let n = 0; n < 70; n++) {
+    const a = r(WW), b = r(WH), w = 5 + r(9);
+    // сугроб с тенью и бликом
+    oval('#5f7fb040', a + 1, b + 2, w, w * 0.4);
+    oval('#f4f9ffb0', a, b, w, w * 0.4);
+    oval('#ffffff', a - w / 3, b - 1, w / 3, 1);
+    if (n % 3) continue;
+    const c = r(WW), d = r(WH);
+    g.fillStyle = theme === 'palace' ? '#8fe3ff' : theme === 'factory' ? '#d85a5a' : '#2f7a5a';
+    for (let i = -2; i <= 2; i++) g.fillRect(c + i * 2, d - 6 + Math.abs(i) * 2, 2, 7 - Math.abs(i) * 2);
+    g.fillStyle = '#ffffff'; g.fillRect(c, d - 7, 2, 2);
+  }
+};
+
+let sparks = [], lastGot = 0, lastBoss = 0;
+function burst(p, color) {
+  for (let i = 0; i < 14; i++) sparks.push({ x: p.x, y: p.y, vx: rnd(80) - 40, vy: rnd(80) - 55, l: 0.4 + rnd(0.3), color });
+}
+let drawnAt = 0;
+const drawFlat = draw;
+draw = function () {
+  drawFlat();
+  if (!OPT.hq || st !== 'play') return;
+  const dt = Math.min(Math.max(t - drawnAt, 0), 0.05);
+  drawnAt = t;
+  if (got > lastGot) burst(hero, '#ffd84a');
+  if (fight && bossHp < lastBoss) burst(boss, '#9fe8ff');
+  lastGot = got; lastBoss = fight ? bossHp : 0;
+  sparks = sparks.filter((s) => (s.l -= dt) > 0);
+  for (const s of sparks) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 90 * dt;
+    box(s.color, s.x - cam.x, s.y - cam.y, 2, 2);
+  }
+  // мерцающая звезда на ёлке и огоньки подарков
+  const star = (p, dy, r) => {
+    const a = p.x - cam.x, b = p.y - cam.y + dy;
+    box('#fff3a0', a - r, b, r * 2 + 1, 1); box('#fff3a0', a, b - r, 1, r * 2 + 1);
+  };
+  if (L().kind === 'gifts' && !fight) star(TREE, -36, 3 + Math.round(Math.sin(t * 5)));
+  gifts.forEach((p, i) => Math.sin(t * 4 + i * 2) > 0.7 && star({ x: p.x + 5, y: p.y }, -5, 2));
+  const v = x.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.65);
+  v.addColorStop(0, '#0000'); v.addColorStop(1, '#05082060');
+  x.fillStyle = v; x.fillRect(0, 35, W, H - 35);
+};
+load();
+</script>
+<script>// ===== HD-ПЕРСОНАЖИ: герой и боссы, анимация шага и атаки =====
+// [шапка, волосы, куртка, кожа, штаны, особенность]
+const HD = {
+  hero: ['#d83a3a', '#6b3f22', '#2f9e5b', '#f2b98f', '#2c3566', 'scarf'],
+  herogold: ['#ffd84a', '#6b3f22', '#e8b020', '#f2b98f', '#2c3566', 'scarf'],
+  hmur: ['#3d3148', '#8d8794', '#66546e', '#d9b7a0', '#2c2438', 'beard'],
+  elf: ['#5a1f6e', '#202020', '#35204a', '#cfd8b0', '#241432', 'ears'],
+  jack: ['#e8fbff', '#e8fbff', '#2f8fc4', '#cfe6ff', '#1f4a7a', 'spikes'],
+  king: ['#ffd84a', '#bfe3ff', '#3b4f9e', '#cfe0f5', '#1f2a5c', 'crown beard cape'],
+  santa: ['#c92a2a', '#f4f8ff', '#c92a2a', '#f2b98f', '#8f1d1d', 'beard'],
+  metel: ['#e6f4ff', '#e6f4ff', '#7aa8d8', '#e0eeff', '#5a80b8', 'long cape'],
+  golem: ['#6aa0d0', '#6aa0d0', '#7fb0d8', '#bfe3ff', '#3a6a9a', 'wide spikes'],
+  mirror: ['#1a1a2e', '#1a1a2e', '#4a2a5e', '#b8a8d8', '#2a1a3a', 'scarf cape'],
+  keeper: ['#c9a050', '#e8e0c0', '#3a4a6a', '#f2c9a0', '#222c44', 'beard clock'],
+  queen: ['#9fe8ff', '#e8f4ff', '#6a4ac0', '#e6f0ff', '#3a2a80', 'crown long cape'],
+  zere: ['#c9408f', '#24161a', '#e0567a', '#f2b98f', '#2c3566', 'long'],
+  sala: ['#2b62b8', '#1d1512', '#e89a2c', '#f2b98f', '#2c3566', ''],
+  iskra: ['#2f9e5b', '#c8641e', '#ffd84a', '#f2b98f', '#2c3566', 'long ears'],
+  makar: ['#5a3820', '#d0d0d0', '#7a5a3a', '#f2b98f', '#3a2a1a', 'beard'],
+  timur: ['#8a5a32', '#1d1512', '#4a7a8a', '#f2b98f', '#2c3566', ''],
+  aisulu: ['#8a2f3a', '#c9c9d4', '#7a4a8a', '#f2b98f', '#3a2a4a', 'long'],
+  vend: ['#d86a2a', '#4a2a1a', '#2f8f8f', '#f2b98f', '#2c3566', 'long'],
+  miner: ['#e0a020', '#8a6a4a', '#555a6a', '#f2b98f', '#3a3a4a', 'beard'],
+  fisher: ['#6a8a3a', '#3a2a1a', '#8a5a2a', '#f2b98f', '#2c3566', ''],
+  apprentice: ['#a03030', '#2a1a1a', '#3a3a5a', '#f2b98f', '#2c2438', ''],
+  snegur: ['#6ab0ff', '#f4f8ff', '#e8f4ff', '#f6e8e0', '#8ab0e0', 'long'],
+};
+function hdSprite(name, step, atk) {
+  const key = 'hd' + name + step + atk;
+  if (cache[key]) return cache[key];
+  const [hat, hair, coat, skin, pants, extra] = HD[name], has = (f) => extra.includes(f);
+  const c = art(26, 32, (r) => {
+    const wide = has('wide') ? 2 : 0, lift = step === 1 ? 1 : 0, lift2 = step === 2 ? 1 : 0;
+    if (has('cape')) { r('#24306a', 5, 15, 16, 12); r('#3a4a92', 4, 22, 18, 6); }
+    // ноги и ботинки
+    r(pants, 9, 24, 3, 5 - lift); r(pants, 14, 24, 3, 5 - lift2);
+    r('#3a2418', 8, 28 - lift, 4, 3); r('#3a2418', 14, 28 - lift2, 4, 3);
+    // куртка с тенью и мехом
+    r(coat, 8 - wide, 15, 10 + wide * 2, 10); r('#00000035', 15 + wide, 15, 3, 10); r('#ffffff30', 8 - wide, 16, 2, 8);
+    r('#f4f8ff', 8 - wide, 23, 10 + wide * 2, 2); r('#2a1a10', 8 - wide, 20, 10 + wide * 2, 1); r('#ffd84a', 12, 20, 2, 1);
+    // руки: при атаке подняты
+    for (const [a, s] of [[5 - wide, lift], [18 + wide, lift2]]) {
+      const top = atk ? 10 : 16 + s;
+      r(coat, a, top, 3, 7); r('#f4f8ff', a, atk ? top : top + 5, 3, 1); r(skin, a, atk ? top - 2 : top + 7, 3, 2);
+    }
+    // голова
+    r(skin, 8, 7, 10, 9); r('#00000025', 16, 8, 2, 8);
+    r(hair, 7, 7, 2, has('long') ? 16 : 6); r(hair, 17, 7, 2, has('long') ? 16 : 6); r(hair, 9, 7, 8, 1);
+    r('#1a1a2e', 10, 10, 2, 2); r('#1a1a2e', 14, 10, 2, 2); r('#ffffff', 10, 10, 1, 1); r('#ffffff', 14, 10, 1, 1);
+    r('#e8807080', 9, 12, 2, 1); r('#e8807080', 15, 12, 2, 1); r('#7a3a30', 12, 13, 2, 1);
+    if (has('beard')) { r(hair, 8, 13, 10, 5); r(hair, 10, 18, 6, 2); r('#7a3a30', 12, 14, 2, 1); }
+    if (has('ears')) { r(skin, 5, 8, 2, 3); r(skin, 19, 8, 2, 3); r(skin, 4, 7, 1, 2); r(skin, 21, 7, 1, 2); }
+    // головной убор
+    if (has('crown')) { r('#ffd84a', 8, 4, 10, 3); for (const a of [8, 12, 16]) r('#ffd84a', a, 1, 2, 3); r('#ff4a7a', 12, 5, 2, 1); }
+    else if (has('spikes')) for (let i = 0; i < 5; i++) r(hat, 7 + i * 3 - (i > 3), 3 + (i % 2) * 2, 2, 5);
+    else { r(hat, 8, 3, 10, 4); r(hat, 10, 2, 7, 1); r(hat, 17, 4, 3, 3); r('#f4f8ff', 7, 6, 12, 2); r('#f4f8ff', 19, 6, 3, 3); }
+    if (has('scarf')) { r('#d83a3a', 8, 15, 10, 2); r('#a82a2a', 15, 17, 3, 5 + lift); }
+    if (has('clock')) { r('#ffd84a', 10, 16, 6, 6); r('#f4f8ff', 11, 17, 4, 4); r('#1a1a2e', 13, 17, 1, 3); }
+    if (atk) { r('#fff3a0', 5 - wide, 5, 3, 1); r('#fff3a0', 6 - wide, 4, 1, 3); r('#fff3a0', 18 + wide, 5, 3, 1); r('#fff3a0', 19 + wide, 4, 1, 3); }
+  });
+  // тёмный контур вокруг фигуры
+  const out = document.createElement('canvas'); out.width = 28; out.height = 34;
+  const g = out.getContext('2d'), sil = document.createElement('canvas'); sil.width = 26; sil.height = 32;
+  const s = sil.getContext('2d');
+  s.drawImage(c, 0, 0); s.globalCompositeOperation = 'source-in'; s.fillStyle = '#141427'; s.fillRect(0, 0, 26, 32);
+  for (const [a, b] of [[0, 1], [2, 1], [1, 0], [1, 2]]) g.drawImage(sil, a, b);
+  g.drawImage(c, 1, 1);
+  return (cache[key] = out);
+}
+let heroAtk = 0, bossAtk = 0, lastFire = 0, lastThr = 0, facing = 1;
+const personFlat = person;
+person = function (name, p, walk, k = 1) {
+  if (!HD[name]) return personFlat(name, p, walk, k);
+  const isHero = p === hero, isBoss = p === boss;
+  if (isHero) { if (fire > lastFire + 0.05) heroAtk = t + 0.15; lastFire = fire; if (Math.abs(vel.x) > 8) facing = Math.sign(vel.x); }
+  if (isBoss) { if (thr > lastThr + 0.5) bossAtk = t + 0.4; lastThr = thr; }
+  const atk = (isHero && t < heroAtk) || (isBoss && t < bossAtk) ? 1 : 0;
+  const step = walk ? 1 + (Math.floor(t * 7) % 2) : 0;
+  const im = hdSprite(name, step, atk), size = isHero ? 2 / 3 : k * 2 / 3;
+  if (isHero && facing < 0) {
+    x.save(); x.translate((p.x - cam.x) * 2, 0); x.scale(-1, 1); stamp(im, p, size); x.restore();
+  } else stamp(im, p, size);
+};
+// крупные портреты в диалогах
+Object.assign(FACE, { Метелица: 'metel', Голем: 'golem', Двойник: 'mirror', Хранитель: 'keeper', Стужа: 'queen' });
+const drawNoFace = draw;
+draw = function () {
+  drawNoFace();
+  if (!['story', 'talk', 'end'].includes(st)) return;
+  const pages = st === 'end' ? endPages() : st === 'talk' ? dlg.p : STORY[L().story];
+  const name = FACE[pages[pg] && pages[pg][0]];
+  if (!HD[name]) return;
+  x.fillStyle = '#1b2a55'; x.fillRect(67, 41, 46, 52);
+  x.imageSmoothingEnabled = false;
+  x.drawImage(hdSprite(name, 0, 0), 69, 42, 42, 51);
+};
+</script>
+<script>// ===== Достижения, секрет, установка игры (кино-сцены теперь в js/scenes.js) =====
+const ACH = {
+  first: ['Первая победа', 'победить первого босса'],
+  santa: ['Санта свободен', 'пройти уровень 5'],
+  heart: ['Сердце Зимы', 'пройти уровень 10'],
+  clean: ['Без царапины', 'победить босса без урона'],
+  rich: ['Копилка', 'накопить 100 монет'],
+  secret: ['Тайный снег', '???'],
+};
+function unlock(k) {
+  if (Save.data.ach[k]) return;
+  Save.update((d) => { d.ach[k] = 1; });
+  const e = document.createElement('div');
+  e.textContent = '★ ' + ACH[k][0];
+  e.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translateX(-50%);background:#ffd84a;color:#1a1a2e;padding:8px 14px;border-radius:8px;z-index:60;font:bold 14px monospace;white-space:nowrap';
+  document.body.append(e);
+  setTimeout(() => e.remove(), 2500);
+}
+
+let prevSt = st, clean = true, wasFight = false;
+const hurt8 = hurt;
+hurt = function () {
+  const h = hp;
+  hurt8();
+  if (hp < h) { clean = false; if (navigator.vibrate && OPT.vibe !== false) navigator.vibrate(80); }
+};
+const update8 = update;
+update = function (dt) {
+  update8(dt);
+  if (fight && !wasFight) clean = true;
+  wasFight = fight;
+  if (Save.data.coins >= 100) unlock('rich');
+  if (st === prevSt) return;
+  const from = prevSt;
+  prevSt = st;
+  // победа над боссом: уровень закончен
+  if (from === 'play' && (st === 'end' || (st === 'talk' && !fight && met !== null && bossHp <= 0))) {
+    unlock('first');
+    if (clean) unlock('clean');
+    if (level === 5) unlock('santa');
+    if (level === 10) unlock('heart');
+  }
+};
+
+let taps = 0, installEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+const menu8 = menu;
+menu = function (page) {
+  menu8(page);
+  const add = (tag, text, fn) => {
+    const e = document.createElement(tag);
+    e.textContent = text;
+    if (fn) e.onclick = fn;
+    ui.append(e);
+  };
+  if (page === 'main') {
+    add('button', 'Достижения', () => menu('ach'));
+    if (installEvt) add('button', 'Установить игру', () => { installEvt.prompt(); installEvt = null; menu('main'); });
+    const title = ui.querySelector('h1');
+    if (title) title.onclick = () => {
+      if (++taps === 5 && !Save.data.ach.secret) { addCoins(50); unlock('secret'); }
+    };
+  }
+  if (page === 'ach') {
+    add('h1', 'Достижения');
+    for (const [k, [n, d]] of Object.entries(ACH)) add('p', (Save.data.ach[k] ? '★ ' : '☆ ') + n + ': ' + d);
+    add('button', 'Назад', () => menu('main'));
+  }
+};
+menu('main');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script>// ===== СПОСОБНОСТИ БОССОВ: у каждого своя. Меняйте паузы (cd) и длительность здесь =====
+const SKILL = {
+  hmur: { name: 'Чёрная туча', cd: 9 },
+  elf: { name: 'Ледяные шипы', cd: 7 },
+  jack: { name: 'Заморозка!', cd: 11 },
+  king: { name: 'Королевское кольцо', cd: 8 },
+  santa: { name: 'Мешок игрушек', cd: 4.5 },
+  metel: { name: 'Порыв метели', cd: 8 },
+  golem: { name: 'Камнепад', cd: 6 },
+  mirror: { name: 'Зазеркалье: управление наоборот', cd: 10 },
+  keeper: { name: 'Стоп, время!', cd: 9 },
+  queen: { name: 'Власть Стужи', cd: 6 },
+};
+let fxs, zones, toys;
+function resetSkills() {
+  fxs = { cd: 4, freeze: 0, dark: 0, mirror: 0, slow: 0, gust: 0, gx: 0, sayT: 0, say: '' };
+  zones = []; toys = [];
+}
+resetSkills();
+const say = (s) => { fxs.say = s; fxs.sayT = 1.8; };
+// новая попытка всегда начинается без заморозки и прочих эффектов
+const loadSk = load;
+load = function () { loadSk(); resetSkills(); };
+// красный круг предупреждает: через wait секунд сработает hit()
+const zone = (a, b, r, color, hit, wait = 1.2) => zones.push({ x: clamp(a, 10, WW - 10), y: clamp(b, 10, WH - 10), r, color, hit, t: wait, max: wait });
+const toy = (kind, vx, vy, life = 4) => toys.push({ kind, x: boss.x, y: boss.y, vx, vy, l: life });
+const CAST = {
+  hmur: () => (fxs.dark = 4),
+  elf: () => { for (let i = 0; i < 5; i++) zone(hero.x + (i ? rnd(100) - 50 : 0), hero.y + (i ? rnd(100) - 50 : 0), 14, '#b060ff', hurt); },
+  jack: () => zone(hero.x, hero.y, 30, '#7fe0ff', () => { fxs.freeze = 5; say('Заморожен на 5 секунд!'); }),
+  king: () => {
+    const gap = Math.floor(rnd(14)), c = { x: hero.x, y: hero.y };
+    for (let i = 0; i < 14; i++) if ((i + 14 - gap) % 14 > 2) {
+      const a = (i / 14) * 6.283;
+      zone(c.x + Math.cos(a) * 42, c.y + Math.sin(a) * 42, 10, '#bfe3ff', hurt, 1.5);
+    }
+  },
+  santa: () => {
+    const kind = ['ball', 'rocket', 'train', 'top'][Math.floor(rnd(4))], a = toward(boss, hero, 1);
+    say('Санта достаёт: ' + { ball: 'мячики', rocket: 'ракету', train: 'паровозик', top: 'юлу' }[kind]);
+    if (kind === 'ball') for (const o of [-0.5, 0, 0.5]) toy(kind, (a.x + o) * 65, a.y * 65);
+    if (kind === 'rocket') toy(kind, a.x * 50, a.y * 50, 3.5);
+    if (kind === 'train') for (let i = 0; i < 5; i++) toys.push({ kind, x: boss.x - a.x * i * 12, y: boss.y - a.y * i * 12, vx: a.x * 75, vy: a.y * 75, l: 5 });
+    if (kind === 'top') toy(kind, a.x * 40, a.y * 40, 5);
+  },
+  metel: () => { fxs.gust = 3; fxs.gx = rnd(1) < 0.5 ? -40 : 40; },
+  golem: () => { for (let i = 0; i < 3; i++) zone(hero.x + (i ? rnd(90) - 45 : 0), hero.y + (i ? rnd(90) - 45 : 0), 22, '#8a9ab8', hurt, 1.3 + i * 0.3); },
+  mirror: () => (fxs.mirror = 4),
+  keeper: () => (fxs.slow = 4),
+  queen: () => { const k = ['jack', 'elf', 'santa', 'metel', 'king'][Math.floor(rnd(5))]; CAST[k](); },
+};
+const bossAI9 = bossAI;
+bossAI = function (dt) {
+  if (fxs.freeze > 0) thr = Math.max(thr, 0.8); // пока герой заморожен, обычные атаки ждут
+  bossAI9(dt);
+  const look = BOSS[L().boss].look, s = SKILL[look];
+  if (!s || st !== 'play') return;
+  if (fxs.freeze <= 0 && (fxs.cd -= dt) <= 0) { fxs.cd = s.cd; say(s.name); bossAtk = t + 0.6; CAST[look](); }
+};
+const hurt9 = hurt;
+hurt = function () {
+  hurt9();
+  if (fxs.freeze > 0) inv = Math.max(inv, fxs.freeze + 1); // во льду не больше одного удара
+};
+const update9 = update;
+update = function (dt) {
+  const ox = hero && hero.x, oy = hero && hero.y, playing = st === 'play';
+  update9(dt);
+  if (!fight) { if (fxs.cd !== 4) resetSkills(); return; }
+  if (!playing || st !== 'play') return;
+  let dx = hero.x - ox, dy = hero.y - oy;
+  if (fxs.freeze > 0) { dx = dy = 0; vel.x = vel.y = 0; }
+  else {
+    if (fxs.mirror > 0) { dx = -dx; dy = -dy; }
+    if (fxs.slow > 0) { dx *= 0.4; dy *= 0.4; }
+    if (fxs.gust > 0) dx += fxs.gx * dt;
+  }
+  const nx = clamp(ox + dx, 8, WW - 8), ny = clamp(oy + dy, 8, WH - 8);
+  hero.x = blocked(nx, oy) ? ox : nx;
+  hero.y = blocked(hero.x, ny) ? oy : ny;
+  for (const k of ['freeze', 'dark', 'mirror', 'slow', 'gust', 'sayT']) fxs[k] = Math.max(0, fxs[k] - dt);
+  zones = zones.filter((z) => {
+    if ((z.t -= dt) > 0) return true;
+    if (dist(z, hero) < z.r) z.hit();
+    return false;
+  });
+  toys = toys.filter((o) => {
+    if (o.kind === 'rocket') { const a = toward(o, hero, 90 * dt); o.vx = (o.vx + a.x) * 0.98; o.vy = (o.vy + a.y) * 0.98; }
+    if (o.kind === 'top') { const a = Math.atan2(o.vy, o.vx) + dt * 3; o.vx = Math.cos(a) * 55; o.vy = Math.sin(a) * 55; }
+    o.x += o.vx * dt; o.y += o.vy * dt;
+    if (o.kind === 'ball') { if (o.x < 8 || o.x > WW - 8) o.vx *= -1; if (o.y < 8 || o.y > WH - 8) o.vy *= -1; }
+    if (dist(o, hero) < 8) { hurt(); return false; }
+    return (o.l -= dt) > 0;
+  });
+};
+const draw9 = draw;
+draw = function () {
+  draw9();
+  if (!fight || st !== 'play') return;
+  const circle = (a, b, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a - cam.x, b - cam.y, r, 0, 7); x.fill(); };
+  for (const z of zones) { circle(z.x, z.y, z.r, z.color + '40'); circle(z.x, z.y, z.r * (1 - z.t / z.max), z.color + '90'); }
+  for (const o of toys) {
+    const a = o.x - cam.x, b = o.y - cam.y;
+    if (o.kind === 'ball') { circle(o.x, o.y, 5, '#d83a3a'); box('#ffffff', a - 4, b - 1, 8, 2); }
+    if (o.kind === 'rocket') { box('#f4f8ff', a - 3, b - 5, 6, 9); box('#d83a3a', a - 2, b - 8, 4, 3); box('#ffb02e', a - 2, b + 4, 4, 3); }
+    if (o.kind === 'train') { box('#2f9e5b', a - 5, b - 4, 10, 7); box('#ffd84a', a - 2, b - 7, 4, 3); box('#1a1a2e', a - 4, b + 3, 3, 3); box('#1a1a2e', a + 2, b + 3, 3, 3); }
+    if (o.kind === 'top') { const w = 4 + Math.round(Math.sin(t * 30) * 3); box('#8a4ac0', a - w, b - 3, w * 2, 5); box('#ffd84a', a - 1, b - 7, 2, 4); box('#8a4ac0', a - 2, b + 2, 4, 3); }
+  }
+  if (fxs.freeze > 0) {
+    box('#9fe8ff90', hero.x - cam.x - 10, hero.y - cam.y - 13, 20, 24);
+    text(String(Math.ceil(fxs.freeze)), hero.y - cam.y - 17, 10, '#9fe8ff');
+  }
+  if (fxs.dark > 0) {
+    const g = x.createRadialGradient(hero.x - cam.x, hero.y - cam.y, 30, hero.x - cam.x, hero.y - cam.y, 80);
+    g.addColorStop(0, '#0000'); g.addColorStop(1, '#0a0414f0');
+    x.fillStyle = g; x.fillRect(0, 35, W, H - 35);
+  }
+  if (fxs.gust > 0) for (let i = 0; i < 14; i++) box('#ffffffa0', (((i * 37 + t * fxs.gx * 8) % W) + W) % W, 40 + ((i * 53) % 270), 14, 1);
+  if (fxs.sayT > 0) text(fxs.say, 58, 8, '#ffd84a');
+};
+</script>
+<script>// ===== КИНО: заставки между уровнями, финал и титры =====
+// Шаг сцены: { bg: фон, cast: [кто на экране], say: [кто говорит, строка, строка...], sp: кто подсвечен }
+// Фоны: village, room, north, cave, tower, dawn, fireworks
+const SCENES = {
+  intro: [
+    { bg: 'village', cast: ['hero'], say: ['Рассказчик', 'В городке Снежинске живёт', 'мальчик Субтикс. Завтра Новый год,', 'а площадь стоит без огней.'] },
+    { bg: 'village', cast: ['hero'], say: ['Субтикс', 'Мне снился странный сон:', 'кто-то плакал во льду...'] },
+    { bg: 'village', cast: ['hero', 'zere'], say: ['Зере', 'Субтикс! Подарки пропали!', 'Все до единого!'] },
+    { bg: 'village', cast: ['hero', 'zere', 'sala'], say: ['Салауат', 'И часы на площади встали.', 'Это не простая метель.'] },
+    { bg: 'village', cast: ['hero', 'zere', 'sala'], say: ['Зере', 'Следы саней ведут в лес.', 'Пойдём вместе!'] },
+    { bg: 'village', cast: [], say: ['Рассказчик', 'Так началась самая длинная', 'ночь в году...'] },
+  ],
+  north: [
+    { bg: 'dawn', cast: ['santa', 'hero', 'zere'], say: ['Санта', 'Спасибо, друзья. Я вспомнил,', 'кого забыл: самого себя.'] },
+    { bg: 'dawn', cast: ['santa', 'hero', 'zere', 'sala'], say: ['Салауат', 'Часы пошли! Праздник', 'спасён... кажется?'] },
+    { bg: 'north', cast: [], say: ['Рассказчик', 'Но с севера пришёл', 'чёрный снег. Это был зов.'] },
+    { bg: 'north', cast: ['iskra', 'hero'], say: ['Искра', 'Осколки были лишь частью.', 'Само Сердце Зимы там, на севере.'] },
+    { bg: 'north', cast: ['iskra', 'hero', 'zere', 'sala'], say: ['Субтикс', 'Тогда идём. Все вместе.'] },
+  ],
+  crystal: [
+    { bg: 'cave', cast: ['golem'], say: ['Рассказчик', 'Осколок в груди Голема треснул,', 'и из него вышел тихий голос.'] },
+    { bg: 'cave', cast: ['queen'], sp: 'queen', say: ['Голос', 'Меня зовут Стужа.', 'Я была Зимой. Потом меня забыли.'] },
+    { bg: 'cave', cast: ['hero', 'zere', 'sala'], say: ['Зере', 'Она не злая. Она потерялась.'] },
+    { bg: 'cave', cast: ['hero', 'zere', 'sala'], say: ['Салауат', 'Найдём её. Но сначала', 'озеро и часы.'] },
+  ],
+  clock: [
+    { bg: 'tower', cast: ['keeper'], say: ['Хранитель', 'Тик... так... Спасибо.', 'Я так устал держать время.'] },
+    { bg: 'tower', cast: ['apprentice', 'hero', 'zere'], say: ['Мирас', 'Полночь! Часы бьют!'] },
+    { bg: 'fireworks', cast: [], say: ['Рассказчик', 'Над Снежинском взлетели огни,', 'хотя до цели ещё далеко.'] },
+    { bg: 'fireworks', cast: ['snegur', 'hero', 'zere', 'sala'], say: ['Снегурочка', 'На рассвете ворота Севера', 'откроются. Это ваш шанс.'] },
+  ],
+  finale: [
+    { bg: 'dawn', cast: [], say: ['Рассказчик', 'Лёд растаял. Сердце Зимы', 'снова забилось тёплым светом.'] },
+    { bg: 'dawn', cast: ['queen', 'hero'], say: ['Стужа', 'Можно мне остаться?', 'Я буду тихой зимой.'] },
+    { bg: 'dawn', cast: ['queen', 'hero', 'santa'], say: ['Санта', 'Конечно. У нас найдётся', 'место и для тебя.'] },
+    { bg: 'room', cast: ['hero', 'zere', 'sala', 'santa', 'hmur'], sp: 'hmur', say: ['Рассказчик', 'И в ту ночь у камина собрались', 'все: герои и бывшие враги.'] },
+    { bg: 'room', cast: ['hero', 'zere', 'sala', 'santa', 'hmur'], say: ['Хмур', 'А можно... мне тоже', 'кусочек пирога?'] },
+    { bg: 'room', cast: ['hero', 'zere', 'sala', 'santa', 'hmur'], say: ['Зере', 'Конечно! Теперь ты', 'часть нашего праздника.'] },
+    { bg: 'room', cast: ['hero', 'zere', 'sala', 'santa', 'hmur'], sp: 'hero', say: ['Все', 'С НОВЫМ ГОДОМ!'] },
+    { bg: 'village', credits: true },
+  ],
+};
+// Титры: строка с # будет золотой. Впишите своё имя вместо подсказки
+const CREDITS = ['#СУБТИКС', 'Сердце Зимы', '', '#Идея и сюжет', 'Автор идеи: впишите имя', '', '#Герои', 'Субтикс · Зере · Салауат', 'Санта · Искра · Дед Макар', 'Пуговка · Тимур · Айсулу', '', '#Боссы', 'Хмур · Шип · Ледяной Джек', 'Снежный Король · Метелица', 'Голем · Двойник', 'Хранитель Времени · Стужа', '', '#Сделано с помощью', 'Claude от Anthropic', '', 'С Новым годом!'];
+
+let sc = null;
+const skipBtn = document.createElement('button');
+skipBtn.id = 'skip'; skipBtn.textContent = 'Пропустить ▶▶'; skipBtn.hidden = true;
+document.body.append(skipBtn);
+const look = (n) => (n === 'hero' && Save.data.prize ? 'herogold' : n);
+const sceneText = (s) => s.say.slice(1).join('\n');
+
+function playScene(name, done) {
+  sc = { steps: SCENES[name], i: 0, t0: t, done, prev: null };
+  st = 'scene'; keys = {}; end();
+  ui.hidden = true; hud.hidden = true; skipBtn.hidden = false;
+  if (name === 'intro') Save.update((d) => { d.seen = { ...(d.seen || {}), intro: true }; });
+}
+function endScene() {
+  const d = sc && sc.done;
+  sc = null; skipBtn.hidden = true; hud.hidden = false; st = 'play';
+  if (d) d();
+}
+function sceneTap() {
+  const s = sc.steps[sc.i];
+  if (s.credits) return endScene();
+  const total = sceneText(s).length;
+  if ((t - sc.t0) * 40 < total) { sc.t0 = t - total / 40 - 1; return; }
+  sc.prev = s; sc.i++; sc.t0 = t;
+  if (sc.i >= sc.steps.length) endScene();
+}
+skipBtn.onclick = () => sc && endScene();
+
+// --- что происходит после боссов ---
+function afterBoss() { if (L().scene) playScene(L().scene, () => { st = 'clear'; }); else st = 'clear'; }
+function afterEnd() {
+  const next = () => { st = level < Math.min(CFG.playable, LEVELS.length) ? 'clear' : 'win'; };
+  if (L().scene) playScene(L().scene, next); else next();
+}
+const tapScene = tap;
+tap = function () { if (st === 'scene') { sceneTap(); return true; } return tapScene(); };
+const startNew = start_;
+start_ = function (n) {
+  const seen = (Save.data.seen || {}).intro;
+  if (n === 1 && !seen) { au(); level = 1; load(); menu(); playScene('intro', () => startNew(1)); } else startNew(n);
+};
+
+// --- фоны ---
+const roomCv = document.createElement('canvas');
+roomCv.width = 240; roomCv.height = 136;
+const grad = (a, b) => { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+function sceneBg(k, tt) {
+  x.imageSmoothingEnabled = false;
+  if (k === 'room') {
+    box('#4a2a1a', 0, 0, W, H); drawRoom(roomCv.getContext('2d'), tt);
+    x.drawImage(roomCv, 30, 0, 180, 136, 0, 70, 180, 136); box('#6b4226', 0, 206, W, 30); return;
+  }
+  const sky = { village: ['#0c1a3d', '#2a3a7a'], north: ['#05040f', '#2a0e3e'], cave: ['#050a1e', '#0e2a5a'], tower: ['#12081a', '#3a2a5a'], dawn: ['#3a2a6a', '#ffb070'], fireworks: ['#06081c', '#1a2a5a'] }[k];
+  grad(sky[0], sky[1]);
+  if (k !== 'dawn' && k !== 'cave') for (let i = 0; i < 50; i++) box('#dceaff', (i * 67) % 180, (i * 29) % 130, 1, 1);
+  if (k === 'village') {
+    x.fillStyle = '#ffeeb0'; x.beginPath(); x.arc(140, 40, 12, 0, 7); x.fill();
+    [[6, 'e8d3a8', 'b8423a'], [100, 'c98f62', '3f6fb0']].forEach(([a, w, r]) => x.drawImage(house('#' + w, '#' + r), a, 120));
+  }
+  if (k === 'north') {
+    for (let b = 0; b < 3; b++) { x.fillStyle = ['#2fd08a22', '#7a4ae822', '#4ab8ff22'][b]; for (let a = 0; a < W; a += 2) x.fillRect(a, 30 + b * 12 + Math.sin(a / 20 + tt + b) * 8, 2, 26); }
+    x.fillStyle = `rgba(150,40,220,${0.35 + Math.sin(tt * 3) * 0.12})`; x.beginPath(); x.arc(90, 150, 38, 0, 7); x.fill();
+    box('#0a0614', 76, 128, 28, 30); box('#241040', 82, 118, 16, 14);
+  }
+  if (k === 'cave') for (let i = 0; i < 9; i++) { const a = 10 + i * 20, h = 40 + ((i * 37) % 40); x.fillStyle = `rgba(120,${200 + (i % 3) * 20},255,${0.55 + Math.sin(tt * 2 + i) * 0.2})`; x.beginPath(); x.moveTo(a, 200); x.lineTo(a + 8, 200 - h); x.lineTo(a + 16, 200); x.fill(); }
+  if (k === 'tower') {
+    x.fillStyle = '#e8dcb0'; x.beginPath(); x.arc(90, 90, 54, 0, 7); x.fill();
+    x.strokeStyle = '#3a2a1a'; x.lineWidth = 3; x.stroke();
+    for (let i = 0; i < 12; i++) box('#3a2a1a', 90 + Math.sin((i * Math.PI) / 6) * 46 - 1, 90 - Math.cos((i * Math.PI) / 6) * 46 - 1, 3, 3);
+    x.beginPath(); x.moveTo(90, 90); x.lineTo(90 + Math.sin(tt) * 36, 90 - Math.cos(tt) * 36); x.moveTo(90, 90); x.lineTo(90 + Math.sin(tt / 12) * 26, 90 - Math.cos(tt / 12) * 26); x.stroke();
+  }
+  if (k === 'fireworks') for (let b = 0; b < 4; b++) {
+    const ph = (tt * 0.7 + b * 0.5) % 2, cx = 30 + b * 40, cy = 50 + (b % 2) * 30;
+    for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; box(['#ff6a8a', '#ffd84a', '#6ad1ff', '#8aff8a'][b], cx + Math.cos(a) * ph * 22, cy + Math.sin(a) * ph * 22 + ph * ph * 6, 2, 2); }
+  }
+  if (k === 'dawn') { x.fillStyle = '#fff0b0'; x.beginPath(); x.arc(90, 150, 26, 0, 7); x.fill(); }
+  box(k === 'cave' ? '#0a1830' : k === 'north' ? '#0c0a18' : '#c9d8ee', 0, 200, W, 36);
+  for (const s of snow) box(COL.w, s.x, s.y, 1, 1);
+}
+
+// --- кадр сцены ---
+const drawScenePrev = draw;
+draw = function () {
+  if (st !== 'scene' || !sc) return drawScenePrev();
+  const s = sc.steps[sc.i], tt = t - sc.t0;
+  x.setTransform(3, 0, 0, 3, 0, 0); cam = { x: 0, y: 0 };
+  sceneBg(s.bg, t);
+  if (s.credits) {
+    const y0 = H - tt * 22;
+    CREDITS.forEach((l, i) => txt(l.replace('#', ''), W / 2, y0 + i * 16, l[0] === '#' ? 11 : 9, l[0] === '#' ? COL.y : COL.w, 'center'));
+    if (y0 + CREDITS.length * 16 < 40) sc.t0 = t - 1e4 / 22 * 0 - (H + CREDITS.length * 16) / 22;
+  } else {
+    const n = s.cast.length, big = n <= 3 ? 3 : 2, sp = s.sp || FACE[s.say[0]];
+    s.cast.forEach((name, i) => {
+      const slide = sc.prev && sc.prev.cast && sc.prev.cast.includes(name) ? 0 : (1 - clamp(tt * 4, 0, 1)) * 40;
+      const px = n === 1 ? W / 2 : 24 + (i * (W - 48)) / (n - 1);
+      x.globalAlpha = !sp || name === sp || n === 1 ? 1 : 0.5;
+      person(look(name), { x: px + (i % 2 ? slide : -slide), y: 186 + Math.sin(t * 3 + i) * 1.2, fl: px > W / 2 }, false, big);
+      x.globalAlpha = 1;
+    });
+    box('#000000', 0, 0, W, 24); box('#000000', 0, 226, W, 94);
+    const typed = sceneText(s).slice(0, Math.floor(tt * 40));
+    if (Math.floor(tt * 40) % 3 === 0 && typed.length < sceneText(s).length && typed.slice(-1) !== ' ') beep(260 + (typed.length % 5) * 30, 0.02, 0.012);
+    txt(s.say[0], W / 2, 248, 11, COL.y, 'center');
+    typed.split('\n').forEach((l, i) => txt(l, W / 2, 268 + i * 14, 9, COL.w, 'center'));
+    if (typed.length >= sceneText(s).length) txt('▶', W - 12, 312, 9, COL.y, 'right');
+  }
+  const k = sc.prev && sc.prev.bg === s.bg ? 0 : clamp(1 - tt * 3, 0, 1);
+  if (k > 0) { x.fillStyle = `rgba(0,0,0,${k})`; x.fillRect(0, 0, W, H); }
+};
+</script>
+<script>// ===== ЭТАП 7: музыка по ситуациям, звуки интерфейса, секреты, достижения, настройки, адаптация =====
+// Мелодии записаны текстом: нота (C4, F#5, Bb3), точка = пауза, дефис = продлить предыдущую ноту.
+// Одна позиция = восьмая нота. bpm = темп. Меняйте и добавляйте свои мелодии в TRACKS.
+const TRACKS = {
+  menu: { bpm: 76, wave: 'triangle', mel: 'E5 - G5 - A5 - G5 - E5 - D5 - C5 - . . D5 - F5 - E5 - D5 - C5 - . . . .', bass: 'C3 . . . G2 . . . A2 . . . F2 . . . C3 . . . G2 . . . F2 . . . G2 . . .' },
+  village: { bpm: 108, wave: 'triangle', mel: 'C5 . E5 . G5 . E5 . C5 . E5 . G5 - . . D5 . F5 . A5 . F5 . D5 . F5 . A5 - . .', bass: 'C3 . G2 . C3 . G2 . F2 . C3 . F2 . C3 .' },
+  forest: { bpm: 90, wave: 'triangle', mel: 'A4 - C5 - E5 - D5 - C5 - A4 - . . B4 - D5 - E5 - D5 - B4 - G4 - . .', bass: 'A2 . . . . . E2 . F2 . . . . . G2 .' },
+  lake: { bpm: 70, wave: 'sine', mel: 'D5 - . F5 - . A5 - . G5 - F5 - E5 - . . D5 - . F5 - . E5 - . C5 - D5 - . - . .', bass: 'D3 . . . . . . . Bb2 . . . . . . . A2 . . . . . . . D3 . . . . . . .' },
+  factory: { bpm: 120, wave: 'square', vol: 0.5, mel: 'E4 E4 . G4 . E4 . B4 A4 A4 . C5 . A4 . E5 D4 D4 . F4 . D4 . A4 G4 . B4 . D5 . . .', bass: 'E2 . E2 . E2 . E2 . A2 . A2 . A2 . A2 .' },
+  palace: { bpm: 84, wave: 'triangle', mel: 'C5 - . Eb5 - G5 - . F5 - Eb5 - D5 - . . Ab4 - . C5 - Eb5 - . D5 - C5 - B4 - . .', bass: 'C3 . . . . . G2 . Ab2 . . . . . G2 .' },
+  boss: { bpm: 150, wave: 'square', vol: 0.45, mel: 'D5 D5 F5 D5 A5 D5 F5 D5 Bb4 Bb4 D5 Bb4 F5 Bb4 D5 Bb4 C5 C5 E5 C5 G5 C5 E5 C5 A4 A4 C5 A4 E5 A4 G4 A4', bass: 'D3 D3 D3 D3 D3 D3 D3 D3 Bb2 Bb2 Bb2 Bb2 Bb2 Bb2 Bb2 Bb2' },
+  bossfinal: { bpm: 160, wave: 'square', vol: 0.45, mel: 'E5 G5 B5 G5 E5 G5 B5 G5 C5 E5 G5 E5 C5 E5 G5 E5 D5 F#5 A5 F#5 D5 F#5 A5 F#5 B4 D5 F#5 D5 B4 D5 F#5 D5', bass: 'E2 E2 E2 E2 C2 C2 C2 C2 D2 D2 D2 D2 B1 B1 B1 B1' },
+  story: { bpm: 64, wave: 'triangle', mel: 'G4 - - - B4 - - - D5 - - - B4 - - - C5 - - - E5 - - - D5 - - - G4 - - -', bass: 'G2 . . . . . . . C3 . . . . . . .' },
+  north: { bpm: 58, wave: 'sine', mel: 'E4 - - - Bb4 - - - A4 - - - G4 - - - F4 - - - C5 - - - B4 - - - E4 - - -', bass: 'E2 . . . . . . . . . . . . . . .' },
+  cave: { bpm: 80, wave: 'sine', mel: 'E5 . B5 . E6 . B5 . D5 . A5 . D6 . A5 . C5 . G5 . C6 . G5 . B4 . F#5 . B5 . F#5 .', bass: 'E2 . . . . . . . D2 . . . . . . .' },
+  clock: { bpm: 100, wave: 'square', vol: 0.35, mel: 'C5 . . . C5 . . . G4 . . . G4 . . . Ab4 . . . Ab4 . . . F4 . . . G4 . . .', bass: 'C3 . C3 . C3 . C3 . Ab2 . Ab2 . G2 . G2 .' },
+  finale: { bpm: 96, wave: 'triangle', mel: 'C5 - E5 - G5 - C6 - B5 - G5 - E5 - G5 - A5 - F5 - A5 - C6 - B5 - G5 - E5 - C5 -', bass: 'C3 . G2 . C3 . G2 . F2 . C3 . G2 . C3 .' },
+  bells: { bpm: 120, wave: 'triangle', mel: 'E5 . E5 . E5 - . . E5 . E5 . E5 - . . E5 . G5 . C5 . D5 . E5 - - - . . . .', bass: 'C3 . . . G2 . . .' },
+  calm: { bpm: 72, wave: 'sine', mel: 'G4 . C5 . E5 . C5 . G4 . B4 . D5 . B4 . A4 . C5 . E5 . C5 . F4 . A4 . C5 . A4 .', bass: 'C3 . . . . . . . F2 . . . . . . .' },
+};
+const NOTE_IDX = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+function hz(n) {
+  const m = /^([A-G])(#|b)?(\d)$/.exec(n);
+  if (!m) return 0;
+  return 440 * Math.pow(2, (12 * (+m[3] + 1) + NOTE_IDX[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) - 69) / 12);
+}
+function parsePattern(str) {
+  const tk = str.trim().split(/\s+/), ev = [];
+  for (let i = 0; i < tk.length; i++) {
+    if (tk[i] === '.' || tk[i] === '-') continue;
+    let l = 1;
+    while (tk[i + l] === '-') l++;
+    ev.push({ s: i, f: hz(tk[i]), l });
+  }
+  return { ev, len: tk.length };
+}
+for (const k in TRACKS) { const T = TRACKS[k]; T.m = parsePattern(T.mel); T.b = parsePattern(T.bass); }
+
+// какая музыка нужна сейчас
+function musicKey() {
+  if (OPT.song === 1) return 'bells';
+  if (OPT.song === 2) return 'calm';
+  if (st === 'scene' && sc) return { village: 'story', north: 'north', cave: 'cave', tower: 'clock', dawn: 'finale', fireworks: 'finale', room: 'finale' }[sc.steps[sc.i].bg] || 'story';
+  if (['play', 'talk', 'story', 'end'].includes(st)) {
+    if (fight) return L().final ? 'bossfinal' : 'boss';
+    return { village: 'village', forest: 'forest', lake: 'lake', factory: 'factory', palace: 'palace' }[L().theme] || 'village';
+  }
+  return 'menu';
+}
+let musicGain = null, mCur = null, mStep = 0, mNext = 0;
+function musicVoice(f, t0, dur, wave, vol) {
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = wave; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  o.connect(g).connect(musicGain);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function musicTick() {
+  if (!ac || ac.state !== 'running') return;
+  const key = musicKey(), want = OPT.mute ? 0 : OPT.music * 0.5;
+  if (!musicGain || key !== mCur) { // смена мелодии: старые ноты замолкают, новая плавно нарастает
+    if (musicGain) musicGain.disconnect();
+    musicGain = ac.createGain(); musicGain.gain.value = 0.0001; musicGain.connect(ac.destination);
+    mCur = key; mStep = 0; mNext = ac.currentTime + 0.1;
+  }
+  musicGain.gain.setTargetAtTime(Math.max(want, 0.0001), ac.currentTime, 0.2);
+  const T = TRACKS[key], eighth = 30 / T.bpm;
+  while (mNext < ac.currentTime + 0.4) {
+    const s = mStep % T.m.len, sb = mStep % T.b.len;
+    for (const e of T.m.ev) if (e.s === s) musicVoice(e.f, mNext, e.l * eighth * 0.95, T.wave, 0.5 * (T.vol || 1));
+    for (const e of T.b.ev) if (e.s === sb) musicVoice(e.f, mNext, e.l * eighth * 1.6, 'sine', 0.55);
+    mNext += eighth; mStep++;
+  }
+}
+setInterval(musicTick, 120);
+
+// --- общие настройки звука и звуки интерфейса ---
+const beepBase = beep;
+beep = function (...a) { if (!OPT.mute) beepBase(...a); };
+addEventListener('pointerdown', (e) => {
+  au();
+  if (e.target && e.target.closest && e.target.closest('button')) beepBase(660, 0.04, 0.03);
+});
+const unlockBase = unlock;
+unlock = function (k) { const had = Save.data.ach[k]; unlockBase(k); if (!had) [784, 988, 1319].forEach((f, i) => beep(f, 0.18, 0.05, 'square', i * 0.1)); };
+const hurtV = hurt;
+hurt = function () { // вибрация выключается в настройках
+  const was = navigator.vibrate; if (OPT.vibe === false) navigator.vibrate = () => {};
+  hurtV(); navigator.vibrate = was;
+};
+
+// --- секреты: в каждом уровне спрятана тайная снежинка ---
+const SEC = [[336, 616], [22, 600], [338, 30], [24, 34], [190, 616], [340, 330], [20, 330], [190, 24], [330, 470], [30, 480]];
+let secretSpot = null, lastNovaCd = 0, achT = 0;
+const loadS7 = load;
+load = function () {
+  loadS7();
+  const [a, b] = SEC[level - 1];
+  secretSpot = (Save.data.flakes || []).includes(level) ? null : { x: a, y: b };
+  while (secretSpot && blocked(secretSpot.x, secretSpot.y)) secretSpot.x += secretSpot.x > WW / 2 ? -8 : 8;
+};
+const flakeCount = () => (Save.data.flakes || []).length;
+Object.assign(ACH, {
+  flakes: ['Коллекционер', 'найти все 10 тайных снежинок'],
+  arsenal: ['Полный арсенал', 'купить всё оружие'],
+  hunter: ['Охотник на боссов', 'победить 5 боссов'],
+  master: ['Мастер улучшений', 'прокачать любое улучшение до максимума'],
+  blast: ['Взрывной характер', 'использовать снежный взрыв 10 раз'],
+  rich2: ['Богач', 'накопить 500 монет'],
+});
+function checkAch() {
+  const d = Save.data;
+  if (flakeCount() >= 10) unlock('flakes');
+  if (CFG.weapons.every((w, i) => !w.price || d.weapons.includes(i))) unlock('arsenal');
+  if ((d.stats.boss || 0) >= 5) unlock('hunter');
+  if (Object.keys(UP).some((k) => upLv(k) >= UP[k].max)) unlock('master');
+  if ((d.stats.nova || 0) >= 10) unlock('blast');
+  if (d.coins >= 500) unlock('rich2');
+}
+const bossDownS7 = bossDown;
+bossDown = function () { bossDownS7(); Save.update((d) => { d.stats.boss = (d.stats.boss || 0) + 1; }); };
+const updateS7 = update;
+update = function (dt) {
+  updateS7(dt);
+  if (st !== 'play') return;
+  if (cdN > lastNovaCd + 5) Save.update((d) => { d.stats.nova = (d.stats.nova || 0) + 1; });
+  lastNovaCd = cdN;
+  if (secretSpot && dist(hero, secretSpot) < 11) {
+    Save.update((d) => { d.flakes = [...(d.flakes || []), level]; d.coins += 25; });
+    burst(secretSpot, '#bfe8ff');
+    [1047, 1319, 1568].forEach((f, i) => beep(f, 0.15, 0.05, 'square', i * 0.08));
+    msg = 'Тайная снежинка! +25 монет (' + flakeCount() + '/10)'; msgT = 3;
+    secretSpot = null;
+  }
+  if ((achT -= dt) <= 0) { achT = 0.5; checkAch(); }
+};
+const drawS7 = draw;
+draw = function () {
+  drawS7();
+  if (st !== 'play' || !secretSpot) return;
+  x.setTransform(3, 0, 0, 3, 0, 0);
+  const a = secretSpot.x - cam.x, b = secretSpot.y - cam.y, near = dist(hero, secretSpot) < 70, pulse = Math.sin(t * 4);
+  if (!near && pulse < 0.9) return; // издалека только редкий блик
+  const r = near ? 3 + Math.round(pulse) : 1;
+  box('#bfe8ff', a - r, b, r * 2 + 1, 1); box('#bfe8ff', a, b - r, 1, r * 2 + 1);
+  if (near) { box('#ffffff', a - 1, b - 1, 3, 3); box('#bfe8ff', a - r + 1, b - r + 1, 1, 1); box('#bfe8ff', a + r - 1, b + r - 1, 1, 1); }
+};
+
+// --- настройки: вибрация, левша, звук, сброс прогресса; кнопка звука на экране ---
+const menuS7 = menu;
+menu = function (page) {
+  menuS7(page);
+  const mk = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; ui.insertBefore(b, ui.lastElementChild); return b; };
+  if (page === 'opts') {
+    const tog = (label, fn) => mk(label, () => { au(); fn(); saveOpt(); menu('opts'); });
+    tog('Вибрация: ' + (OPT.vibe === false ? 'выкл' : 'вкл'), () => (OPT.vibe = OPT.vibe === false));
+    tog('Кнопки: ' + (OPT.lefty ? 'для левши' : 'для правши'), () => (OPT.lefty = !OPT.lefty));
+    tog('Весь звук: ' + (OPT.mute ? 'выкл' : 'вкл'), () => (OPT.mute = !OPT.mute));
+    const r = mk('Сбросить прогресс', () => {
+      if (r._arm) {
+        try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem('subtix-level'); } catch (e) {}
+        Save.data = Save.load(); menu('main');
+      } else { r._arm = true; r.textContent = 'Нажмите ещё раз: удалить всё'; setTimeout(() => { r._arm = false; r.textContent = 'Сбросить прогресс'; }, 3000); }
+    });
+  }
+  if (page === 'ach') {
+    const p = document.createElement('p');
+    p.textContent = `Снежинки: ${flakeCount()}/10 · Боссов: ${Save.data.stats.boss || 0}`;
+    ui.insertBefore(p, ui.lastElementChild);
+  }
+};
+document.body.classList.toggle('lefty', !!OPT.lefty);
+const applyLefty = () => document.body.classList.toggle('lefty', !!OPT.lefty);
+const saveOptS7 = saveOpt;
+saveOpt = function () { saveOptS7(); applyLefty(); };
+const mb = document.createElement('button');
+mb.id = 'mb'; mb.onclick = () => { OPT.mute = !OPT.mute; saveOpt(); setText(mb, OPT.mute ? '🔇' : '🔊'); };
+hud.append(mb);
+setText(mb, OPT.mute ? '🔇' : '🔊');
+
+// --- подсказка: игра рассчитана на вертикальный экран ---
+const rot = document.createElement('div');
+rot.id = 'rot'; rot.textContent = '↻ Поверните телефон вертикально';
+document.body.append(rot);
+</script>
+<script>// ===== ТЕЛЕФОНЫ: два пальца, джойстик, полный экран, экран не гаснет =====
+let moveId = null;
+const ring = document.createElement('div');
+ring.style.cssText = 'position:fixed;width:80px;height:80px;margin:-40px;border:3px solid #ffffff70;border-radius:50%;pointer-events:none;display:none;z-index:5';
+document.body.append(ring);
+// палец, который ведёт героя, один: остальные касания поля его не сбивают
+for (const type of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'])
+  addEventListener(type, (e) => {
+    if (e.target !== cv) return;
+    if (start && e.pointerId !== moveId) return e.stopPropagation();
+    if (type === 'pointerdown') {
+      moveId = e.pointerId;
+      if (st === 'play' && e.pointerType === 'touch') Object.assign(ring.style, { display: 'block', left: e.clientX + 'px', top: e.clientY + 'px' });
+    } else if (type !== 'pointermove') ring.style.display = 'none';
+  }, true);
+// второй палец не создаёт click, поэтому нажимаем кнопку сами
+hud.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('button');
+  if (b && !e.isPrimary && !b.disabled) { e.preventDefault(); b.click(); }
+});
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('gesturestart', (e) => e.preventDefault());
+
+// экран не гаснет во время игры
+let lock = null, asking = false;
+setInterval(async () => {
+  if (st !== 'play') ring.style.display = 'none';
+  if (!navigator.wakeLock || asking) return;
+  const need = st === 'play' && !document.hidden;
+  asking = true;
+  try {
+    if (need && (!lock || lock.released)) lock = await navigator.wakeLock.request('screen');
+    else if (!need && lock) { await lock.release(); lock = null; }
+  } catch (e) {}
+  asking = false;
+}, 1000);
+
+const menuMob = menu;
+menu = function (page) {
+  menuMob(page);
+  const root = document.documentElement;
+  if (page !== 'main' || !root.requestFullscreen || matchMedia('(display-mode: standalone)').matches) return;
+  const b = document.createElement('button');
+  b.textContent = 'Полный экран';
+  b.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen()).catch(() => {});
+  ui.append(b);
+};
+menu('main');
+</script>
+</body>
+</html>

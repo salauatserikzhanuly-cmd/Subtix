@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Субтикс: Сердце Зимы</title>
+<meta name="claude:search" content="Новогодняя пиксельная игра-демо в вертикальном формате. Игрок собирает подарки, уходит от снеговиков на десяти уровнях и побеждает Санту и Стужу. Управление пальцем, мышью или клавиатурой.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<canvas id="c" width="540" height="960" aria-label="Игровое поле"></canvas>
+<div id="hud" hidden><button id="pb">❚❚</button><button id="wb">Снежок</button></div>
+<div id="ui"><p id="boot" style="text-align:center">Загрузка… Если эта надпись не исчезает, откройте игру по ссылке в браузере Chrome.</p></div>
+<script>window.onerror=function(m,s,l){var u=document.getElementById('ui');u.hidden=false;var p=document.createElement('p');p.textContent='Ошибка: '+m+' (строка '+l+')';u.appendChild(p)};</script>
+<script src="js/config.js"></script>
+<script src="js/story.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/save.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/core.js"></script>
+<script src="js/design.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/remaster.js"></script>
+<script src="js/arsenal.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/hd.js"></script>
+<script src="js/extra.js"></script>
+<script src="js/skills.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/stage7.js"></script>
+<script src="js/mobile.js"></script>
+</body>
+</html>

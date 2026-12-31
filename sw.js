@@ -1,0 +1,4 @@
+const C='subtix-a52c920d';
+oninstall=e=>e.waitUntil(caches.open(C).then(c=>c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "style.css", "menu.css", "js/arsenal.js", "js/audio.js", "js/bosses.js", "js/characters.js", "js/config.js", "js/core.js", "js/design.js", "js/entities.js", "js/extra.js", "js/gfx.js", "js/hd.js", "js/levels.js", "js/menu.js", "js/mobile.js", "js/remaster.js", "js/render.js", "js/save.js", "js/scenes.js", "js/skills.js", "js/stage7.js", "js/story.js", "js/ui.js", "js/world.js"])).then(()=>skipWaiting()));
+onactivate=e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('subtix-')&&n!==C).map(n=>caches.delete(n)))).then(()=>clients.claim()));
+onfetch=e=>e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request)));
